@@ -1,16 +1,16 @@
 ---
 title: "OpenAI 兼容说明"
-description: "说明井陉与 OpenAI SDK、客户端及接口命名之间的兼容关系"
+description: "说明彼源 AI 与 OpenAI SDK、客户端及接口命名之间的兼容关系"
 sidebar_position: 5
 ---
 
 # OpenAI 兼容说明
 
-井陉的核心能力之一，是在较少修改现有代码或客户端配置的前提下完成 OpenAI 兼容接入。本文用于说明兼容范围、迁移步骤与常见限制。
+彼源 AI 的核心能力之一，是在较少修改现有代码或客户端配置的前提下完成 OpenAI 兼容接入。本文用于说明兼容范围、迁移步骤与常见限制。
 
 ## 兼容结论
 
-对于大多数现有 OpenAI SDK 和支持自定义 OpenAI endpoint 的客户端，迁移至井陉时通常只需调整以下三项：
+对于大多数现有 OpenAI SDK 和支持自定义 OpenAI endpoint 的客户端，迁移至彼源 AI 时通常只需调整以下三项：
 
 - Base URL
 - API Key
@@ -24,11 +24,11 @@ sidebar_position: 5
 
 将原 OpenAI 地址替换为：
 
-`https://api.jingxing.io/v1`
+`https://api.biyuan.ai/v1`
 
 ### 2. 替换 API Key
 
-将原 OpenAI API Key 替换为井陉令牌。
+将原 OpenAI API Key 替换为彼源 AI 令牌。
 
 ### 3. 确认模型名称
 
@@ -36,7 +36,7 @@ sidebar_position: 5
 
 ## 当前已明确存在的 OpenAI 兼容路径
 
-根据当前仓库同步的 `relay.json`，井陉已明确提供以下 OpenAI 兼容路径：
+根据当前仓库同步的 `relay.json`，彼源 AI 已明确提供以下 OpenAI 兼容路径：
 
 - `GET /v1/models`
 - `POST /v1/chat/completions`
@@ -75,7 +75,7 @@ sidebar_position: 5
 
 因此，更准确的理解方式是：
 
-- 对 SDK 与兼容客户端而言，井陉通常具有较好的接入兼容性
+- 对 SDK 与兼容客户端而言，彼源 AI 通常具有较好的接入兼容性
 - 对 OpenAI 官方原生产品形态，应结合实际支持情况谨慎评估
 
 ## 推荐验证方式
@@ -83,14 +83,14 @@ sidebar_position: 5
 建议先执行模型列表查询：
 
 ```bash
-curl https://api.jingxing.io/v1/models \
+curl https://api.biyuan.ai/v1/models \
   -H "Authorization: Bearer <YOUR_TOKEN>"
 ```
 
 再执行最小聊天请求：
 
 ```bash
-curl https://api.jingxing.io/v1/chat/completions \
+curl https://api.biyuan.ai/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <YOUR_TOKEN>" \
   -d '{
@@ -113,7 +113,7 @@ curl https://api.jingxing.io/v1/chat/completions \
 
 ### 接口兼容即代表价格与权限逻辑一致
 
-价格、分组和权限属于井陉自身的运营与管理规则，不会因为接口兼容而自动等同于 OpenAI 官方逻辑。
+价格、分组和权限属于彼源 AI 自身的运营与管理规则，不会因为接口兼容而自动等同于 OpenAI 官方逻辑。
 
 ## 实施建议
 

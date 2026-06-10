@@ -1,12 +1,12 @@
 ---
 title: "NextChat"
-description: "在 NextChat 中配置井陉 API、令牌和模型"
+description: "在 NextChat 中配置彼源 AI API、令牌和模型"
 sidebar_position: 7
 ---
 
 # NextChat
 
-NextChat 是一款轻量级 AI 聊天前端，支持 Web、自部署以及多端应用形态。它可以通过 OpenAI provider 接入 OpenAI 兼容接口。接入井陉后，用户可以在 NextChat 中使用井陉令牌调用可用模型，并在井陉控制台查看调用记录与额度消耗。
+NextChat 是一款轻量级 AI 聊天前端，支持 Web、自部署以及多端应用形态。它可以通过 OpenAI provider 接入 OpenAI 兼容接口。接入彼源 AI 后，用户可以在 NextChat 中使用彼源 AI 令牌调用可用模型，并在彼源 AI 控制台查看调用记录与额度消耗。
 
 ## 打开或部署 NextChat
 
@@ -16,12 +16,12 @@ NextChat 是一款轻量级 AI 聊天前端，支持 Web、自部署以及多端
 - [NextChat GitHub](https://github.com/ChatGPTNextWeb/NextChat)
 - [NextChat 自部署文档](https://docs.nextchat.dev/quickstart/selfhost/env)
 
-如需要稳定接入井陉，推荐使用自部署方式。自部署可以通过环境变量固定 API 地址、令牌和模型列表，避免每个用户重复手动配置。
+如需要稳定接入彼源 AI，推荐使用自部署方式。自部署可以通过环境变量固定 API 地址、令牌和模型列表，避免每个用户重复手动配置。
 
 ## 适用场景
 
 - 希望部署一个轻量级 Web 聊天前端。
-- 希望通过 OpenAI 兼容接口接入井陉模型。
+- 希望通过 OpenAI 兼容接口接入彼源 AI 模型。
 - 希望用较少配置快速建立聊天主链路。
 - 希望通过访问密码控制谁可以使用该 NextChat 实例。
 
@@ -32,11 +32,11 @@ NextChat 是一款轻量级 AI 聊天前端，支持 Web、自部署以及多端
 | 项目 | 说明 |
 | --- | --- |
 | NextChat | 已自部署，或准备通过 Docker / Vercel 部署 |
-| API Base URL | `https://api.jingxing.io` |
+| API Base URL | `https://api.biyuan.ai` |
 | API Key | 在“令牌管理”中创建的 `sk-` 开头令牌 |
 | 模型名称 | 当前令牌可用的模型名称，以控制台显示为准 |
 
-> 注意：NextChat 的 `BASE_URL` 默认值是 `https://api.openai.com`，它会在请求时自动拼接 `v1/chat/completions`、`v1/models` 等路径。因此接入井陉时应填写 `https://api.jingxing.io`，不要填写 `https://api.jingxing.io/v1`，否则可能出现 `/v1/v1/...` 路径错误。
+> 注意：NextChat 的 `BASE_URL` 默认值是 `https://api.openai.com`，它会在请求时自动拼接 `v1/chat/completions`、`v1/models` 等路径。因此接入彼源 AI 时应填写 `https://api.biyuan.ai`，不要填写 `https://api.biyuan.ai/v1`，否则可能出现 `/v1/v1/...` 路径错误。
 
 建议为 NextChat 单独创建令牌，不要复用生产服务、团队共享或其他客户端正在使用的高权限令牌。
 
@@ -55,7 +55,7 @@ NextChat 是一款轻量级 AI 聊天前端，支持 Web、自部署以及多端
 
 ### 1. 创建 NextChat 专用令牌
 
-进入井陉控制台：
+进入彼源 AI 控制台：
 
 ```txt
 令牌管理 -> 新建令牌
@@ -68,16 +68,16 @@ NextChat 是一款轻量级 AI 聊天前端，支持 Web、自部署以及多端
 在 NextChat 的部署环境中设置：
 
 ```bash title=".env"
-OPENAI_API_KEY="<你的井陉令牌>"
-BASE_URL="https://api.jingxing.io"
+OPENAI_API_KEY="<你的彼源 AI 令牌>"
+BASE_URL="https://api.biyuan.ai"
 ```
 
 其中：
 
 | 变量 | 说明 |
 | --- | --- |
-| `OPENAI_API_KEY` | 井陉令牌，例如 `sk-...` |
-| `BASE_URL` | 井陉 API 根地址，不要包含 `/v1` |
+| `OPENAI_API_KEY` | 彼源 AI 令牌，例如 `sk-...` |
+| `BASE_URL` | 彼源 AI API 根地址，不要包含 `/v1` |
 
 请勿把真实令牌写入公开文档、截图、代码仓库或聊天记录中。
 
@@ -99,7 +99,7 @@ CODE="team-a,team-b"
 
 ### 4. 限制模型列表
 
-NextChat 默认会显示一批内置模型。为了减少误选，建议使用 `CUSTOM_MODELS` 只保留井陉中实际可用的模型：
+NextChat 默认会显示一批内置模型。为了减少误选，建议使用 `CUSTOM_MODELS` 只保留彼源 AI 中实际可用的模型：
 
 ```bash title=".env"
 CUSTOM_MODELS="-all,+<模型名称>"
@@ -112,7 +112,7 @@ CUSTOM_MODELS="-all,+gpt-4.1"
 DEFAULT_MODEL="gpt-4.1"
 ```
 
-模型名称必须与井陉控制台显示一致。首次验证建议只开放一个模型，确认链路正常后再逐步扩展。
+模型名称必须与彼源 AI 控制台显示一致。首次验证建议只开放一个模型，确认链路正常后再逐步扩展。
 
 ### 5. 重新部署或重启
 
@@ -122,7 +122,7 @@ DEFAULT_MODEL="gpt-4.1"
 请用一句话介绍你自己。
 ```
 
-如果 NextChat 能正常返回，并且井陉控制台中出现调用记录，说明接入已经完成。
+如果 NextChat 能正常返回，并且彼源 AI 控制台中出现调用记录，说明接入已经完成。
 
 ## Docker 示例
 
@@ -130,8 +130,8 @@ DEFAULT_MODEL="gpt-4.1"
 
 ```bash
 docker run -d -p 3000:3000 \
-  -e OPENAI_API_KEY="<你的井陉令牌>" \
-  -e BASE_URL="https://api.jingxing.io" \
+  -e OPENAI_API_KEY="<你的彼源 AI 令牌>" \
+  -e BASE_URL="https://api.biyuan.ai" \
   -e CODE="your-password" \
   -e CUSTOM_MODELS="-all,+gpt-4.1" \
   -e DEFAULT_MODEL="gpt-4.1" \
@@ -146,8 +146,8 @@ docker run -d -p 3000:3000 \
 
 | Key | Value |
 | --- | --- |
-| `OPENAI_API_KEY` | 井陉令牌 |
-| `BASE_URL` | `https://api.jingxing.io` |
+| `OPENAI_API_KEY` | 彼源 AI 令牌 |
+| `BASE_URL` | `https://api.biyuan.ai` |
 | `CODE` | 访问密码，可选但建议设置 |
 | `CUSTOM_MODELS` | `-all,+<模型名称>` |
 | `DEFAULT_MODEL` | 默认模型名称 |
@@ -161,7 +161,7 @@ docker run -d -p 3000:3000 \
 | 变量 | 建议 | 说明 |
 | --- | --- | --- |
 | `HIDE_USER_API_KEY` | `1` | 不希望用户在前端自行填写 API Key 时启用 |
-| `ENABLE_BALANCE_QUERY` | `0` | 不使用 OpenAI 官方余额查询，将用量查看统一放在井陉控制台 |
+| `ENABLE_BALANCE_QUERY` | `0` | 不使用 OpenAI 官方余额查询，将用量查看统一放在彼源 AI 控制台 |
 
 这些变量不是完成接入的必要条件，但可以让公开或团队部署更可控。
 
@@ -171,10 +171,10 @@ docker run -d -p 3000:3000 \
 
 ![NextChat 环境变量配置示意](/img/integrations/nextchat-env-doc.png)
 
-与井陉接入直接相关的字段包括：
+与彼源 AI 接入直接相关的字段包括：
 
-- `OPENAI_API_KEY`：填写井陉令牌。
-- `BASE_URL`：填写 `https://api.jingxing.io`。
+- `OPENAI_API_KEY`：填写彼源 AI 令牌。
+- `BASE_URL`：填写 `https://api.biyuan.ai`。
 - `CUSTOM_MODELS`：限制模型列表，减少用户误选。
 - `CODE`：设置访问密码，控制页面使用范围。
 - `HIDE_USER_API_KEY`：按需隐藏用户侧 API Key 输入。
@@ -183,13 +183,13 @@ docker run -d -p 3000:3000 \
 
 推荐按以下顺序验证：
 
-1. 在井陉控制台确认令牌处于启用状态。
-2. 确认 `OPENAI_API_KEY` 已设置为井陉令牌。
-3. 确认 `BASE_URL` 已设置为 `https://api.jingxing.io`，且没有 `/v1`。
+1. 在彼源 AI 控制台确认令牌处于启用状态。
+2. 确认 `OPENAI_API_KEY` 已设置为彼源 AI 令牌。
+3. 确认 `BASE_URL` 已设置为 `https://api.biyuan.ai`，且没有 `/v1`。
 4. 如需限制模型，确认 `CUSTOM_MODELS` 中的模型名称正确。
 5. 重新部署或重启 NextChat。
 6. 在 NextChat 中选择目标模型并发送测试消息。
-7. 回到井陉控制台查看调用记录和额度消耗。
+7. 回到彼源 AI 控制台查看调用记录和额度消耗。
 
 ## 注意事项
 
@@ -198,7 +198,7 @@ docker run -d -p 3000:3000 \
 - 不建议把真实令牌写入前端代码或公开仓库。
 - 如果默认模型列表过多，建议使用 `CUSTOM_MODELS="-all,+模型名"` 收紧可选项。
 - 如果不希望用户自行填写自己的 API Key，可结合当前版本配置隐藏用户 API Key 输入入口。
-- 余额查询通常依赖 OpenAI 官方账单接口。若使用井陉作为中转接入，不建议开启余额查询，将用量查看统一放在井陉控制台中完成。
+- 余额查询通常依赖 OpenAI 官方账单接口。若使用彼源 AI 作为中转接入，不建议开启余额查询，将用量查看统一放在彼源 AI 控制台中完成。
 
 ## 常见问题
 
@@ -207,13 +207,13 @@ docker run -d -p 3000:3000 \
 填写：
 
 ```txt
-https://api.jingxing.io
+https://api.biyuan.ai
 ```
 
 不要填写：
 
 ```txt
-https://api.jingxing.io/v1
+https://api.biyuan.ai/v1
 ```
 
 NextChat 会自动拼接 `v1/chat/completions` 和 `v1/models` 等路径。如果 `BASE_URL` 已经包含 `/v1`，最终请求可能变成 `/v1/v1/chat/completions`。
@@ -233,7 +233,7 @@ NextChat 会自动拼接 `v1/chat/completions` 和 `v1/models` 等路径。如�
 
 - 当前令牌是否有目标模型权限。
 - `CUSTOM_MODELS` 是否写错模型名称。
-- 模型名称是否与井陉控制台显示一致。
+- 模型名称是否与彼源 AI 控制台显示一致。
 - 修改环境变量后是否已经重新部署。
 
 ### 模型过多导致用户选错
@@ -254,11 +254,11 @@ DEFAULT_MODEL="<模型名称>"
 - `OPENAI_API_KEY` 是否完整复制，且以 `sk-` 开头。
 - 当前令牌是否启用，且仍有可用额度。
 - 当前令牌是否有目标模型权限。
-- `BASE_URL` 是否填写为 `https://api.jingxing.io`。
+- `BASE_URL` 是否填写为 `https://api.biyuan.ai`。
 
-### 如何确认请求是否经过井陉
+### 如何确认请求是否经过彼源 AI
 
-最直接的方式是在井陉控制台查看调用记录。若 NextChat 返回成功，但控制台没有记录，通常说明当前请求没有使用井陉 endpoint，或部署仍在使用旧环境变量。
+最直接的方式是在彼源 AI 控制台查看调用记录。若 NextChat 返回成功，但控制台没有记录，通常说明当前请求没有使用彼源 AI endpoint，或部署仍在使用旧环境变量。
 
 ## 官方参考
 

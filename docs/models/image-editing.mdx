@@ -8,7 +8,7 @@ sidebar_position: 2
 
 这一页解决的是：
 
-**我已经有一张参考图了，想让井陉按描述去修改它，应该怎么发请求。**
+**我已经有一张参考图了，想让彼源 AI 按描述去修改它，应该怎么发请求。**
 
 当前项目里已经明确暴露了 `POST /v1/images/edits`，OpenAPI 示例使用的是 `qwen-image-edit-plus`。  
 如果你在当前分组里看不到这个模型，先不要继续改参数，先去确认分组和模型权限。
@@ -22,7 +22,7 @@ sidebar_position: 2
 ## 最小请求
 
 ```bash
-curl https://api.jingxing.io/v1/images/edits \
+curl https://api.biyuan.ai/v1/images/edits \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <YOUR_TOKEN>" \
   -d '{

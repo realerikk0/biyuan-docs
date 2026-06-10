@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # 文生图
 
-井陉当前已提供 `POST /v1/images/generations` 接口，用于执行图片生成请求。当前 OpenAPI 示例使用 `qwen-image-plus`，实际可用模型仍以当前分组与令牌权限为准。
+彼源 AI 当前已提供 `POST /v1/images/generations` 接口，用于执行图片生成请求。当前 OpenAPI 示例使用 `qwen-image-plus`，实际可用模型仍以当前分组与令牌权限为准。
 
 ## 适用场景
 
@@ -20,13 +20,13 @@ sidebar_position: 1
 
 - 当前令牌可用
 - 当前分组已开放至少一个图片模型
-- Base URL 为 `https://api.jingxing.io/v1`
+- Base URL 为 `https://api.biyuan.ai/v1`
 - 已准备一段结构清晰的提示词
 
 ## 最小请求
 
 ```bash
-curl https://api.jingxing.io/v1/images/generations \
+curl https://api.biyuan.ai/v1/images/generations \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <YOUR_TOKEN>" \
   -d '{

@@ -1,19 +1,19 @@
 ---
 title: "快速开始"
-description: "完成井陉的首次登录、令牌创建与 API 请求验证"
+description: "完成彼源 AI 的首次登录、令牌创建与 API 请求验证"
 sidebar_position: 2
 ---
 
 # 快速开始
 
-本文用于完成井陉的首次接入验证，包括控制台登录、令牌创建、环境变量配置以及第一条 API 请求的发送。
+本文用于完成彼源 AI 的首次接入验证，包括控制台登录、令牌创建、环境变量配置以及第一条 API 请求的发送。
 
 ## 前置条件
 
 开始前，请确认已具备以下条件：
 
-- 控制台地址：`https://jingxing.io`
-- API 地址：`https://api.jingxing.io/v1`
+- 控制台地址：`https://biyuan.ai`
+- API 地址：`https://api.biyuan.ai/v1`
 - 一个可登录控制台的账号
 - 创建 API 令牌所需的基础权限
 
@@ -46,8 +46,8 @@ sidebar_position: 2
 建议将令牌保存为环境变量，而非直接写入代码仓库或脚本文件。
 
 ```bash
-export JINGXING_API_KEY="<YOUR_TOKEN>"
-export JINGXING_BASE_URL="https://api.jingxing.io/v1"
+export BIYUAN_API_KEY="<YOUR_TOKEN>"
+export BIYUAN_BASE_URL="https://api.biyuan.ai/v1"
 ```
 
 该方式便于在 `curl`、脚本和第三方客户端之间复用同一组配置。
@@ -57,8 +57,8 @@ export JINGXING_BASE_URL="https://api.jingxing.io/v1"
 建议优先执行模型列表查询，以确认鉴权和基础连通性已经建立。
 
 ```bash
-curl "$JINGXING_BASE_URL/models" \
-  -H "Authorization: Bearer $JINGXING_API_KEY"
+curl "$BIYUAN_BASE_URL/models" \
+  -H "Authorization: Bearer $BIYUAN_API_KEY"
 ```
 
 如成功返回模型列表，通常说明以下条件已经满足：
@@ -71,14 +71,14 @@ curl "$JINGXING_BASE_URL/models" \
 ## 第五步：发送第一条聊天请求
 
 ```bash
-curl "$JINGXING_BASE_URL/chat/completions" \
+curl "$BIYUAN_BASE_URL/chat/completions" \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $JINGXING_API_KEY" \
+  -H "Authorization: Bearer $BIYUAN_API_KEY" \
   -d '{
     "model": "gpt-5.4",
     "messages": [
       {"role": "system", "content": "你是一个简洁的助手。"},
-      {"role": "user", "content": "请用一句话介绍井陉。"}
+      {"role": "user", "content": "请用一句话介绍彼源 AI。"}
     ]
   }'
 ```

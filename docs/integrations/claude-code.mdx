@@ -1,18 +1,18 @@
 ---
 title: "Claude Code"
-description: "在 Claude Code 中配置井陉 API endpoint、令牌和模型"
+description: "在 Claude Code 中配置彼源 AI API endpoint、令牌和模型"
 sidebar_position: 1
 ---
 
 # Claude Code
 
-Claude Code 是 Anthropic 提供的命令行编码助手，可以在终端中阅读项目、解释代码、修改文件、生成测试、排查问题并协助提交变更。接入井陉后，可通过井陉统一访问可用的 Claude 系模型，并使用井陉令牌进行鉴权和计费。
+Claude Code 是 Anthropic 提供的命令行编码助手，可以在终端中阅读项目、解释代码、修改文件、生成测试、排查问题并协助提交变更。接入彼源 AI 后，可通过彼源 AI 统一访问可用的 Claude 系模型，并使用彼源 AI 令牌进行鉴权和计费。
 
 ## 适用场景
 
 - 希望在终端中直接使用 AI 编码助手。
-- 希望通过井陉令牌接入 Claude 系模型。
-- 希望把 Claude Code 的调用、消耗和权限统一纳入井陉控制台管理。
+- 希望通过彼源 AI 令牌接入 Claude 系模型。
+- 希望把 Claude Code 的调用、消耗和权限统一纳入彼源 AI 控制台管理。
 - 希望为不同项目或设备单独配置令牌，避免共用同一个高权限密钥。
 
 ## 前置条件
@@ -22,11 +22,11 @@ Claude Code 是 Anthropic 提供的命令行编码助手，可以在终端中阅
 | 项目 | 说明 |
 | --- | --- |
 | Claude Code | 已在本机安装并可运行 `claude` 命令 |
-| API endpoint | `https://api.jingxing.io` |
-| 井陉令牌 | 在“令牌管理”中创建的 `sk-` 开头令牌 |
+| API endpoint | `https://api.biyuan.ai` |
+| 彼源 AI 令牌 | 在“令牌管理”中创建的 `sk-` 开头令牌 |
 | 模型名称 | 当前令牌可用的 Claude 模型名称，例如 `claude-sonnet-4-6`，以控制台显示为准 |
 
-> Claude Code 会在 `ANTHROPIC_BASE_URL` 后自动请求 Claude Messages 路径。配置井陉时请填写根地址 `https://api.jingxing.io`，不要填写成 `https://api.jingxing.io/v1`。
+> Claude Code 会在 `ANTHROPIC_BASE_URL` 后自动请求 Claude Messages 路径。配置彼源 AI 时请填写根地址 `https://api.biyuan.ai`，不要填写成 `https://api.biyuan.ai/v1`。
 
 ## 安装 Claude Code
 
@@ -61,7 +61,7 @@ claude --version
 ## 接入流程
 
 ```text
-创建井陉令牌
+创建彼源 AI 令牌
   -> 确认可用 Claude 模型
   -> 配置 Claude Code 环境变量
   -> 启动 Claude Code
@@ -72,7 +72,7 @@ claude --version
 
 ### 1. 创建 Claude Code 专用令牌
 
-进入井陉控制台：
+进入彼源 AI 控制台：
 
 ```txt
 令牌管理 -> 新建令牌
@@ -95,23 +95,23 @@ claude-sonnet-4-6
 在启动 Claude Code 之前，先在同一个终端窗口中设置以下环境变量：
 
 ```bash
-export ANTHROPIC_BASE_URL="https://api.jingxing.io"
-export ANTHROPIC_AUTH_TOKEN="<你的井陉令牌>"
+export ANTHROPIC_BASE_URL="https://api.biyuan.ai"
+export ANTHROPIC_AUTH_TOKEN="<你的彼源 AI 令牌>"
 export ANTHROPIC_MODEL="<模型名称>"
 ```
 
 示例：
 
 ```bash
-export ANTHROPIC_BASE_URL="https://api.jingxing.io"
+export ANTHROPIC_BASE_URL="https://api.biyuan.ai"
 export ANTHROPIC_AUTH_TOKEN="sk-..."
 export ANTHROPIC_MODEL="claude-sonnet-4-6"
 ```
 
 其中：
 
-- `ANTHROPIC_BASE_URL`：井陉 API endpoint。
-- `ANTHROPIC_AUTH_TOKEN`：井陉令牌，Claude Code 会作为 `Authorization: Bearer ...` 发送。
+- `ANTHROPIC_BASE_URL`：彼源 AI API endpoint。
+- `ANTHROPIC_AUTH_TOKEN`：彼源 AI 令牌，Claude Code 会作为 `Authorization: Bearer ...` 发送。
 - `ANTHROPIC_MODEL`：默认使用的模型名称。
 
 请勿把真实令牌写入公开文档、截图、代码仓库或聊天记录中。
@@ -131,7 +131,7 @@ claude
 请用三句话总结这个项目的用途。
 ```
 
-如请求成功，说明 Claude Code 已经通过井陉完成调用。
+如请求成功，说明 Claude Code 已经通过彼源 AI 完成调用。
 
 ### 5. 在 Claude Code 中选择模型
 
@@ -147,7 +147,7 @@ Claude Code 支持在会话中切换模型：
 claude --model claude-sonnet-4-6
 ```
 
-如果模型选择器中没有显示目标模型，可以继续使用 `ANTHROPIC_MODEL` 指定模型名称。模型是否可用，以井陉控制台和当前令牌权限为准。
+如果模型选择器中没有显示目标模型，可以继续使用 `ANTHROPIC_MODEL` 指定模型名称。模型是否可用，以彼源 AI 控制台和当前令牌权限为准。
 
 ## 长期配置方式
 
@@ -156,8 +156,8 @@ claude --model claude-sonnet-4-6
 ```json title="~/.claude/settings.json"
 {
   "env": {
-    "ANTHROPIC_BASE_URL": "https://api.jingxing.io",
-    "ANTHROPIC_AUTH_TOKEN": "<你的井陉令牌>",
+    "ANTHROPIC_BASE_URL": "https://api.biyuan.ai",
+    "ANTHROPIC_AUTH_TOKEN": "<你的彼源 AI 令牌>",
     "ANTHROPIC_MODEL": "<模型名称>"
   }
 }
@@ -172,23 +172,23 @@ claude --model claude-sonnet-4-6
 1. 执行 `claude --version`，确认 Claude Code 已安装。
 2. 在同一终端中执行 `echo $ANTHROPIC_BASE_URL`，确认 endpoint 已生效。
 3. 启动 `claude`，发送一个简单问题。
-4. 在井陉控制台查看调用记录和额度消耗。
+4. 在彼源 AI 控制台查看调用记录和额度消耗。
 5. 如需切换模型，在 Claude Code 中执行 `/model` 或重新设置 `ANTHROPIC_MODEL`。
 
 ## 常见问题
 
 ### Base URL 应该填写 `/v1` 吗
 
-不需要。Claude Code 会基于 `ANTHROPIC_BASE_URL` 请求 Claude Messages 接口。配置井陉时填写：
+不需要。Claude Code 会基于 `ANTHROPIC_BASE_URL` 请求 Claude Messages 接口。配置彼源 AI 时填写：
 
 ```txt
-https://api.jingxing.io
+https://api.biyuan.ai
 ```
 
 不要填写：
 
 ```txt
-https://api.jingxing.io/v1
+https://api.biyuan.ai/v1
 ```
 
 如果把 `/v1` 写进 Base URL，可能导致请求路径异常。
@@ -213,7 +213,7 @@ echo $ANTHROPIC_MODEL
 - 令牌额度不足或被禁用。
 - 模型名称填写错误。
 
-建议先在井陉控制台确认令牌状态和可用模型，再重新启动 Claude Code。
+建议先在彼源 AI 控制台确认令牌状态和可用模型，再重新启动 Claude Code。
 
 ### 模型选择器里看不到目标模型
 
@@ -227,13 +227,13 @@ export ANTHROPIC_MODEL="<模型名称>"
 
 ```bash
 export ANTHROPIC_CUSTOM_MODEL_OPTION="<模型名称>"
-export ANTHROPIC_CUSTOM_MODEL_OPTION_NAME="Jingxing Claude"
-export ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION="通过井陉接入的 Claude 模型"
+export ANTHROPIC_CUSTOM_MODEL_OPTION_NAME="Biyuan Claude"
+export ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION="通过彼源 AI 接入的 Claude 模型"
 ```
 
-### 如何确认请求是否经过井陉
+### 如何确认请求是否经过彼源 AI
 
-最直接的方式是在井陉控制台查看调用记录。如果 Claude Code 请求成功，但控制台没有记录，通常说明当前终端没有使用井陉 endpoint，或启动 Claude Code 时未加载对应环境变量。
+最直接的方式是在彼源 AI 控制台查看调用记录。如果 Claude Code 请求成功，但控制台没有记录，通常说明当前终端没有使用彼源 AI endpoint，或启动 Claude Code 时未加载对应环境变量。
 
 ## 官方参考
 

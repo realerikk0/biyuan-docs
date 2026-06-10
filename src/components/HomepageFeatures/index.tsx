@@ -15,7 +15,7 @@ const FeatureList: FeatureItem[] = [
     Svg: require('@site/static/img/undraw_docusaurus_mountain.svg').default,
     description: (
       <>
-        从控制台登录、令牌创建、第一条 API 请求开始，先把井陉最短路径跑通。
+        从控制台登录、令牌创建、第一条 API 请求开始，先把彼源 AI 最短路径跑通。
       </>
     ),
   },

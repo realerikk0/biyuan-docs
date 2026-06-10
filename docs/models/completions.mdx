@@ -8,7 +8,7 @@ sidebar_position: 2
 
 这一页解决的是：
 
-**我的工具或历史代码还在走 `/v1/completions`，现在在井陉里要怎么最稳地继续用。**
+**我的工具或历史代码还在走 `/v1/completions`，现在在彼源 AI 里要怎么最稳地继续用。**
 
 当前项目里已经明确暴露了：
 
@@ -29,12 +29,12 @@ sidebar_position: 2
 ## 最小请求
 
 ```bash
-curl https://api.jingxing.io/v1/completions \
+curl https://api.biyuan.ai/v1/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <YOUR_TOKEN>" \
   -d '{
     "model": "gpt-3.5-turbo-instruct",
-    "prompt": "请用一句话介绍井陉：",
+    "prompt": "请用一句话介绍彼源 AI：",
     "max_tokens": 128
   }'
 ```

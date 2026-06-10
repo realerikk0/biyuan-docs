@@ -1,18 +1,18 @@
 ---
 title: "API 快速开始"
-description: "通过 OpenAI 兼容方式完成井陉 API 的首次接入"
+description: "通过 OpenAI 兼容方式完成彼源 AI API 的首次接入"
 sidebar_position: 3
 ---
 
 # API 快速开始
 
-井陉优先提供 OpenAI 兼容接口，便于在尽量少改动现有代码和客户端配置的前提下完成接入。本文用于完成首次连通性验证，并建立最基本的调用链路。
+彼源 AI 优先提供 OpenAI 兼容接口，便于在尽量少改动现有代码和客户端配置的前提下完成接入。本文用于完成首次连通性验证，并建立最基本的调用链路。
 
 ## 接入信息
 
 ### Base URL
 
-`https://api.jingxing.io/v1`
+`https://api.biyuan.ai/v1`
 
 ### 鉴权方式
 
@@ -27,7 +27,7 @@ Authorization: Bearer <YOUR_TOKEN>
 建议首先执行模型列表查询，以确认令牌、网络和接口地址均已生效。
 
 ```bash
-curl https://api.jingxing.io/v1/models \
+curl https://api.biyuan.ai/v1/models \
   -H "Authorization: Bearer <YOUR_TOKEN>"
 ```
 
@@ -35,20 +35,20 @@ curl https://api.jingxing.io/v1/models \
 
 - 令牌是否有效
 - 当前令牌可见的模型范围
-- 当前环境是否可以访问井陉 API
+- 当前环境是否可以访问彼源 AI API
 
 ## 第二步：发送最小聊天请求
 
 完成模型列表验证后，建议使用最小聊天请求确认主链路已建立。
 
 ```bash
-curl https://api.jingxing.io/v1/chat/completions \
+curl https://api.biyuan.ai/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <YOUR_TOKEN>" \
   -d '{
     "model": "gpt-5.4",
     "messages": [
-      {"role": "user", "content": "请简要介绍井陉。"}
+      {"role": "user", "content": "请简要介绍彼源 AI。"}
     ]
   }'
 ```
@@ -65,7 +65,7 @@ curl https://api.jingxing.io/v1/chat/completions \
 
 ### OpenAI 兼容接入范围
 
-对于大多数现有集成，迁移至井陉时通常只需调整以下三项：
+对于大多数现有集成，迁移至彼源 AI 时通常只需调整以下三项：
 
 - Base URL
 - API Key
@@ -105,11 +105,11 @@ curl https://api.jingxing.io/v1/chat/completions \
 
 常见原因是接口地址未包含 `/v1` 前缀。应使用：
 
-- `https://api.jingxing.io/v1`
+- `https://api.biyuan.ai/v1`
 
 而非：
 
-- `https://api.jingxing.io`
+- `https://api.biyuan.ai`
 
 ## 继续阅读
 

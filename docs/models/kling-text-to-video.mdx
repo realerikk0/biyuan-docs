@@ -6,7 +6,7 @@ sidebar_position: 3
 
 # Kling 文生视频
 
-井陉当前已提供 Kling 风格的视频生成接口，用于直接提交文生视频任务，并通过对应状态接口获取结果。本文用于说明该接口的最小请求、参数含义与验证方法。
+彼源 AI 当前已提供 Kling 风格的视频生成接口，用于直接提交文生视频任务，并通过对应状态接口获取结果。本文用于说明该接口的最小请求、参数含义与验证方法。
 
 ## 可用路径
 
@@ -18,7 +18,7 @@ sidebar_position: 3
 ## 最小请求
 
 ```bash
-curl https://api.jingxing.io/kling/v1/videos/text2video \
+curl https://api.biyuan.ai/kling/v1/videos/text2video \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <YOUR_TOKEN>" \
   -d '{
@@ -43,7 +43,7 @@ curl https://api.jingxing.io/kling/v1/videos/text2video \
 ## 状态查询
 
 ```bash
-curl https://api.jingxing.io/kling/v1/videos/text2video/<TASK_ID> \
+curl https://api.biyuan.ai/kling/v1/videos/text2video/<TASK_ID> \
   -H "Authorization: Bearer <YOUR_TOKEN>"
 ```
 

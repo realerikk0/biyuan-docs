@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # 聊天
 
-井陉当前提供两条主要聊天接口路径：
+彼源 AI 当前提供两条主要聊天接口路径：
 
 - `POST /v1/chat/completions`
 - `POST /v1/messages`
@@ -34,7 +34,7 @@ sidebar_position: 1
 ## 最小请求：Chat Completions
 
 ```bash
-curl https://api.jingxing.io/v1/chat/completions \
+curl https://api.biyuan.ai/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <YOUR_TOKEN>" \
   -d '{
@@ -42,7 +42,7 @@ curl https://api.jingxing.io/v1/chat/completions \
     "messages": [
       {
         "role": "user",
-        "content": "请用一句话介绍井陉。"
+        "content": "请用一句话介绍彼源 AI。"
       }
     ]
   }'
@@ -58,7 +58,7 @@ curl https://api.jingxing.io/v1/chat/completions \
 ## 最小请求：Claude Messages
 
 ```bash
-curl https://api.jingxing.io/v1/messages \
+curl https://api.biyuan.ai/v1/messages \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <YOUR_TOKEN>" \
   -H "anthropic-version: 2023-06-01" \

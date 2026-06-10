@@ -6,7 +6,7 @@ sidebar_position: 4
 
 # Kling 图生视频
 
-井陉当前已提供 Kling 风格的图生视频接口，用于基于参考图像生成视频。本文用于说明最小请求、参考图输入方式、状态查询与典型问题。
+彼源 AI 当前已提供 Kling 风格的图生视频接口，用于基于参考图像生成视频。本文用于说明最小请求、参考图输入方式、状态查询与典型问题。
 
 ## 可用路径
 
@@ -18,7 +18,7 @@ sidebar_position: 4
 ## 最小请求
 
 ```bash
-curl https://api.jingxing.io/kling/v1/videos/image2video \
+curl https://api.biyuan.ai/kling/v1/videos/image2video \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <YOUR_TOKEN>" \
   -d '{
@@ -41,7 +41,7 @@ curl https://api.jingxing.io/kling/v1/videos/image2video \
 ## 状态查询
 
 ```bash
-curl https://api.jingxing.io/kling/v1/videos/image2video/<TASK_ID> \
+curl https://api.biyuan.ai/kling/v1/videos/image2video/<TASK_ID> \
   -H "Authorization: Bearer <YOUR_TOKEN>"
 ```
 

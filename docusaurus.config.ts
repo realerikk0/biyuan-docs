@@ -5,9 +5,9 @@ import type * as Preset from '@docusaurus/preset-classic';
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
 const config: Config = {
-  title: '井陉doc',
-  tagline: '井陉 API 网关与 AI 工作台文档',
-  favicon: 'img/jingxing-mark.svg',
+  title: '彼源 AI 文档',
+  tagline: '彼源 AI · API 网关与 AI 工作台文档',
+  favicon: 'img/biyuan-mark.svg',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
   future: {
@@ -15,7 +15,7 @@ const config: Config = {
   },
 
   // Set the production url of your site here
-  url: 'https://doc.jingxing.io',
+  url: 'https://doc.biyuan.ai',
   // Set the /<baseUrl>/ pathname under which your site is served
   // For GitHub pages deployment, it is often '/<projectName>/'
   baseUrl: '/',
@@ -23,7 +23,7 @@ const config: Config = {
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
   organizationName: 'realerikk0', // Usually your GitHub org/user name.
-  projectName: 'jingxing-docs', // Usually your repo name.
+  projectName: 'biyuan-docs', // Usually your repo name.
 
   onBrokenLinks: 'warn',
 
@@ -43,7 +43,7 @@ const config: Config = {
           sidebarPath: './sidebars.ts',
           sidebarCollapsed: false,
           editUrl:
-            'https://github.com/realerikk0/jingxing-docs/tree/main/',
+            'https://github.com/realerikk0/biyuan-docs/tree/main/',
         },
         blog: false,
         theme: {
@@ -75,10 +75,10 @@ const config: Config = {
       respectPrefersColorScheme: true,
     },
     navbar: {
-      title: '井陉doc',
+      title: '彼源 AI 文档',
       logo: {
-        alt: '井陉doc Logo',
-        src: 'img/jingxing-mark.svg',
+        alt: '彼源 AI 文档 Logo',
+        src: 'img/biyuan-mark.svg',
       },
       items: [
         {
@@ -93,7 +93,7 @@ const config: Config = {
           position: 'left',
         },
         {
-          href: 'https://github.com/realerikk0/jingxing-docs',
+          href: 'https://github.com/realerikk0/biyuan-docs',
           label: 'GitHub',
           position: 'right',
         },
@@ -116,7 +116,7 @@ const config: Config = {
           items: [
             {
               label: 'GitHub 仓库',
-              href: 'https://github.com/realerikk0/jingxing-docs',
+              href: 'https://github.com/realerikk0/biyuan-docs',
             },
           ],
         },
@@ -125,12 +125,12 @@ const config: Config = {
           items: [
             {
               label: '自定义域名',
-              href: 'https://doc.jingxing.io',
+              href: 'https://doc.biyuan.ai',
             },
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} 井陉doc. Built with Docusaurus.`,
+      copyright: `Copyright © ${new Date().getFullYear()} 彼源 AI 文档. Built with Docusaurus.`,
     },
     prism: {
       theme: prismThemes.github,

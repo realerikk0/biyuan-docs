@@ -1,12 +1,12 @@
 ---
 title: "OpenAI Codex"
-description: "在 Codex CLI 中配置井陉 API endpoint、令牌和模型"
+description: "在 Codex CLI 中配置彼源 AI API endpoint、令牌和模型"
 sidebar_position: 3
 ---
 
 # OpenAI Codex
 
-OpenAI Codex 是面向软件开发的编码 Agent，支持在本地终端中阅读代码、修改文件、运行命令、解释项目并协助完成开发任务。这里的接入说明主要面向 **Codex CLI**，用于将 Codex CLI 的模型 provider 配置为井陉。
+OpenAI Codex 是面向软件开发的编码 Agent，支持在本地终端中阅读代码、修改文件、运行命令、解释项目并协助完成开发任务。这里的接入说明主要面向 **Codex CLI**，用于将 Codex CLI 的模型 provider 配置为彼源 AI。
 
 > Codex Web、Codex App 和 Codex IDE Extension 的登录与权限通常由 OpenAI 官方账户体系管理。本页重点说明 Codex CLI 的自定义 provider 配置，不代表所有 Codex 产品形态都可以用同样方式接入第三方 endpoint。
 
@@ -29,8 +29,8 @@ codex --version
 ## 适用场景
 
 - 希望在终端中使用 Codex 处理本地代码仓库。
-- 希望通过井陉令牌接入可用模型。
-- 希望把 Codex CLI 的调用记录、额度和权限统一纳入井陉控制台管理。
+- 希望通过彼源 AI 令牌接入可用模型。
+- 希望把 Codex CLI 的调用记录、额度和权限统一纳入彼源 AI 控制台管理。
 - 希望为 Codex CLI 单独配置模型 provider，而不影响其他客户端。
 
 ## 前置条件
@@ -40,8 +40,8 @@ codex --version
 | 项目 | 说明 |
 | --- | --- |
 | Codex CLI | 已安装并可运行 `codex` 命令 |
-| API endpoint | `https://api.jingxing.io/v1` |
-| 井陉令牌 | 在“令牌管理”中创建的 `sk-` 开头令牌 |
+| API endpoint | `https://api.biyuan.ai/v1` |
+| 彼源 AI 令牌 | 在“令牌管理”中创建的 `sk-` 开头令牌 |
 | 模型名称 | 当前令牌可用且适合 Codex CLI 的模型名称，以控制台显示为准 |
 
 建议为 Codex CLI 单独创建令牌，不要复用生产服务、团队共享或其他客户端正在使用的高权限令牌。
@@ -52,7 +52,7 @@ codex --version
 创建 Codex CLI 专用令牌
   -> 确认可用模型
   -> 写入 Codex CLI provider 配置
-  -> 设置井陉令牌环境变量
+  -> 设置彼源 AI 令牌环境变量
   -> 使用 profile 启动 Codex
   -> 发送一次测试请求
 ```
@@ -61,7 +61,7 @@ codex --version
 
 ### 1. 创建 Codex CLI 专用令牌
 
-进入井陉控制台：
+进入彼源 AI 控制台：
 
 ```txt
 令牌管理 -> 新建令牌
@@ -71,7 +71,7 @@ codex --version
 
 ### 2. 确认可用模型
 
-在控制台中查看当前令牌可用的模型。首次接入建议只选择一个模型完成验证，确认 Codex CLI 与井陉之间的链路正常后，再切换或增加其他模型。
+在控制台中查看当前令牌可用的模型。首次接入建议只选择一个模型完成验证，确认 Codex CLI 与彼源 AI 之间的链路正常后，再切换或增加其他模型。
 
 模型名称需要与控制台显示保持一致。例如：
 
@@ -89,17 +89,17 @@ gpt-5.3-codex
 ~/.codex/config.toml
 ```
 
-加入一个井陉 provider 和对应 profile：
+加入一个彼源 AI provider 和对应 profile：
 
 ```toml title="~/.codex/config.toml"
-[model_providers.jingxing]
-name = "Jingxing"
-base_url = "https://api.jingxing.io/v1"
-env_key = "JINGXING_API_KEY"
+[model_providers.biyuan]
+name = "Biyuan"
+base_url = "https://api.biyuan.ai/v1"
+env_key = "BIYUAN_API_KEY"
 wire_api = "responses"
 
-[profiles.jingxing]
-model_provider = "jingxing"
+[profiles.biyuan]
+model_provider = "biyuan"
 model = "gpt-5.3-codex"
 model_reasoning_effort = "medium"
 ```
@@ -108,44 +108,44 @@ model_reasoning_effort = "medium"
 
 | 字段 | 说明 |
 | --- | --- |
-| `model_providers.jingxing` | 自定义 provider 名称，可保持为 `jingxing` |
-| `base_url` | 井陉 API endpoint，需要包含 `/v1` |
+| `model_providers.biyuan` | 自定义 provider 名称，可保持为 `biyuan` |
+| `base_url` | 彼源 AI API endpoint，需要包含 `/v1` |
 | `env_key` | Codex CLI 读取令牌的环境变量名 |
 | `wire_api` | Codex CLI 与 provider 通信使用的协议，保持为 `responses` |
-| `profiles.jingxing` | 启动时可选择的配置档 |
-| `model` | 默认模型名称，以井陉控制台可用模型为准 |
+| `profiles.biyuan` | 启动时可选择的配置档 |
+| `model` | 默认模型名称，以彼源 AI 控制台可用模型为准 |
 
 建议使用 profile 方式接入，避免直接覆盖当前 Codex CLI 的默认 OpenAI 配置。
 
-### 4. 设置井陉令牌
+### 4. 设置彼源 AI 令牌
 
 在启动 Codex CLI 前，在同一个终端窗口中设置环境变量：
 
 ```bash
-export JINGXING_API_KEY="<你的井陉令牌>"
+export BIYUAN_API_KEY="<你的彼源 AI 令牌>"
 ```
 
 示例：
 
 ```bash
-export JINGXING_API_KEY="sk-..."
+export BIYUAN_API_KEY="sk-..."
 ```
 
 请勿把真实令牌写入公开文档、截图、代码仓库或聊天记录中。
 
-### 5. 使用井陉 profile 启动 Codex
+### 5. 使用彼源 AI profile 启动 Codex
 
 进入项目目录后启动 Codex：
 
 ```bash
 cd /path/to/your/project
-codex --profile jingxing
+codex --profile biyuan
 ```
 
 也可以在启动时临时指定模型：
 
 ```bash
-codex --profile jingxing --model gpt-5.3-codex
+codex --profile biyuan --model gpt-5.3-codex
 ```
 
 启动后发送一个简单请求：
@@ -154,25 +154,25 @@ codex --profile jingxing --model gpt-5.3-codex
 请总结这个项目的目录结构，并说明主要入口文件。
 ```
 
-如果 Codex 能正常返回，并且井陉控制台中出现调用记录，说明接入已经完成。
+如果 Codex 能正常返回，并且彼源 AI 控制台中出现调用记录，说明接入已经完成。
 
 ## 验证方法
 
 推荐按以下顺序验证：
 
 1. 执行 `codex --version`，确认 Codex CLI 已安装。
-2. 检查 `~/.codex/config.toml` 中是否存在 `model_providers.jingxing`。
-3. 在同一终端中执行 `echo $JINGXING_API_KEY`，确认令牌环境变量已生效。
-4. 使用 `codex --profile jingxing` 启动。
+2. 检查 `~/.codex/config.toml` 中是否存在 `model_providers.biyuan`。
+3. 在同一终端中执行 `echo $BIYUAN_API_KEY`，确认令牌环境变量已生效。
+4. 使用 `codex --profile biyuan` 启动。
 5. 发送一条简单请求。
-6. 回到井陉控制台查看调用记录和额度消耗。
+6. 回到彼源 AI 控制台查看调用记录和额度消耗。
 
 ## 注意事项
 
 - 本页主要适用于 Codex CLI，不适用于 Codex Web/App 的默认登录路径。
 - Codex CLI 的自定义 provider 当前更适合高级用户配置，首次接入建议先小范围验证。
 - `wire_api` 请保持为 `responses`，不要改成其他值。
-- 井陉侧需要当前模型可通过 Responses 风格接口调用，否则可能出现请求失败。
+- 彼源 AI 侧需要当前模型可通过 Responses 风格接口调用，否则可能出现请求失败。
 - 不建议把真实令牌直接写入 `config.toml`，优先使用环境变量。
 
 ## 常见问题
@@ -182,10 +182,10 @@ codex --profile jingxing --model gpt-5.3-codex
 填写：
 
 ```txt
-https://api.jingxing.io/v1
+https://api.biyuan.ai/v1
 ```
 
-Codex CLI 的自定义 provider 配置需要写入 API base URL。井陉的 Responses 接口位于 `/v1/responses`，因此这里需要包含 `/v1`。
+Codex CLI 的自定义 provider 配置需要写入 API base URL。彼源 AI 的 Responses 接口位于 `/v1/responses`，因此这里需要包含 `/v1`。
 
 ### 可以直接在 Codex Web 或 App 中这样配置吗
 
@@ -196,16 +196,16 @@ Codex CLI 的自定义 provider 配置需要写入 API base URL。井陉的 Resp
 请检查：
 
 - `~/.codex/config.toml` 文件路径是否正确。
-- `[model_providers.jingxing]` 和 `[profiles.jingxing]` 是否完整。
+- `[model_providers.biyuan]` 和 `[profiles.biyuan]` 是否完整。
 - TOML 语法是否正确，例如引号、方括号和换行。
-- 启动命令是否使用了 `codex --profile jingxing`。
+- 启动命令是否使用了 `codex --profile biyuan`。
 
 ### 提示未设置 API Key
 
 请确认当前终端中已经设置：
 
 ```bash
-export JINGXING_API_KEY="<你的井陉令牌>"
+export BIYUAN_API_KEY="<你的彼源 AI 令牌>"
 ```
 
 如果是在新的终端窗口启动 Codex，需要重新设置该环境变量，或将其写入本机安全的 shell 配置中。
@@ -221,9 +221,9 @@ export JINGXING_API_KEY="<你的井陉令牌>"
 
 建议先换用一个已确认可调用的模型完成最小验证，再继续排查目标模型。
 
-### 如何确认请求是否经过井陉
+### 如何确认请求是否经过彼源 AI
 
-最直接的方式是在井陉控制台查看调用记录。若 Codex CLI 返回成功，但控制台没有记录，通常说明当前 profile 未生效，或 Codex 仍在使用原有 provider。
+最直接的方式是在彼源 AI 控制台查看调用记录。若 Codex CLI 返回成功，但控制台没有记录，通常说明当前 profile 未生效，或 Codex 仍在使用原有 provider。
 
 ## 官方参考
 
