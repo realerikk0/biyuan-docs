@@ -10,7 +10,7 @@
 
 - **快速开始** — 控制台登录、令牌创建、第一条 API 请求
 - **模型能力** — 聊天、补全、嵌入、图像生成与编辑、视频生成（Kling）、音频与实时
-- **客户端接入** — Claude Code、Cursor、OpenAI Codex、Cherry Studio、Lobe Chat、NextChat、Open WebUI、OpenCode
+- **客户端接入** — [Cursor 配置](docs/integrations/cursor.mdx)、[Cursor 模型覆盖](docs/integrations/cursor-model-coverage.mdx)、[TRAE IDE 配置](docs/integrations/trae.mdx)、[TRAE IDE 模型覆盖](docs/integrations/trae-model-coverage.mdx)，以及 Claude Code、OpenAI Codex、Cherry Studio、Lobe Chat、NextChat、Open WebUI、OpenCode
 - **平台管理** — 模型分组、令牌管理、定价与额度、错误与重试
 - **API 参考** — 鉴权方式与 OpenAI 兼容性说明
 

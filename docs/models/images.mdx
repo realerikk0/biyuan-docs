@@ -5,16 +5,40 @@ description: "介绍图片生成与图片编辑能力"
 
 # 图片模型
 
-## 建议内容
+图片能力使用独立的生成与编辑端点。它们与 Chat Completions 的请求结构、返回结果和计费方式均不同。
 
-- 文生图支持情况
-- 图生图或编辑支持情况
-- 尺寸与质量参数
-- 输出格式
-- 费用与等待时间说明
+## 能力与端点
 
-## 推荐示例
+| 能力 | 完整端点 | 模型填写方式 |
+| --- | --- | --- |
+| 文生图 | `POST https://api.biyuan.ai/v1/images/generations` | `gpt-image-2` |
+| 图片编辑 | `POST https://api.biyuan.ai/v1/images/edits` | `<IMAGE_EDIT_MODEL>`，需先确认目标令牌、渠道和模型支持编辑 |
 
-- 最小请求
-- 常见参数组合
-- 失败重试建议
+文生图代表模型只用于说明接入方式，不是固定或完整清单。图片模型、编辑能力、尺寸与质量档位会随分组配置变化；`GET /v1/models` 只能帮助确认模型可见性，图片编辑还需要结合控制台或渠道说明确认实际支持情况。
+
+## Base URL 与完整端点
+
+`https://api.biyuan.ai/v1` 是 Base URL，不是图片请求的完整地址。直接调用图片能力时，必须使用上表中的 `/images/generations` 或 `/images/edits` 路径。
+
+## 与 TRAE、Cursor 的兼容边界
+
+TRAE 和 Cursor 的自定义聊天模型入口通常只会调用 Chat Completions 或 Messages。将图片模型名称填进聊天模型列表，或开启聊天模型的“多模态”能力，不会让客户端改为调用 `/v1/images/generations` 或 `/v1/images/edits`。
+
+因此，图片模型应通过以下方式使用：
+
+- 直接调用图片 API
+- 使用明确支持图片生成或编辑端点的客户端
+- 在自建后端中封装图片工作流
+
+## 推荐验证顺序
+
+1. 确认当前令牌可见目标图片模型
+2. 使用最小 API 请求验证端点
+3. 再增加尺寸、质量、参考图或多结果参数
+4. 最后接入支持对应图片端点的客户端
+
+## 继续阅读
+
+- [文生图](/docs/models/image-generation)
+- [编辑图片](/docs/models/image-editing)
+- [OpenAI 兼容说明](/docs/api-reference/openai-compatibility)

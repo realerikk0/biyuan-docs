@@ -13,6 +13,13 @@ sidebar_position: 1
 
 对于大多数 SDK、客户端和后端服务，推荐优先使用 `chat/completions`。如当前工作流原生基于 Anthropic Messages 协议，可使用 `messages` 路径。
 
+如果客户端要求填写 **Base URL**，Chat Completions 通常应填写 `https://api.biyuan.ai/v1`；如果客户端启用了 **完整端点 / Full URL**，则应填写 `https://api.biyuan.ai/v1/chat/completions`。两类输入框不可混用。
+
+两个例外需要注意：
+
+- 使用 **Anthropic Messages** 协议的客户端（如 TRAE 的 Anthropic Messages 格式），Base URL 应填写 `https://api.biyuan.ai`（不带 `/v1`），完整端点为 `https://api.biyuan.ai/v1/messages`
+- 部分客户端（如 NextChat、Cherry Studio）会自行拼接含 `/v1` 的完整路径，这类输入框应填写 `https://api.biyuan.ai`（不带 `/v1`），以对应客户端集成页说明为准
+
 ## 接口选择建议
 
 ### `/v1/chat/completions`
@@ -97,6 +104,20 @@ curl https://api.biyuan.ai/v1/messages \
 2. 再验证 `stream`
 3. 再验证工具调用
 4. 最后扩展多模态或音频能力
+
+## 模型与客户端组合需要实测
+
+接口能够接收某个字段，不代表所有模型和客户端组合都支持相同行为。尤其需要分别验证：
+
+- 当前 `model` 是否支持客户端发送的 `tools` 与 `tool_choice`
+- 推理模型是否接受客户端默认附加的 `reasoning_effort` 或其他 reasoning 参数
+- 模型是否只支持 `/v1/responses`，而客户端实际只会调用 `/v1/chat/completions`
+- 流式响应与工具调用组合是否能被客户端正确解析
+
+建议先用最小的 `model + messages` 请求建立基线，再一次只增加一类能力。TRAE 与 Cursor 的当前覆盖结论和代表模型实测记录见：
+
+- [TRAE IDE 模型覆盖](/docs/integrations/trae-model-coverage)
+- [Cursor 模型覆盖](/docs/integrations/cursor-model-coverage)
 
 ## 常见问题
 

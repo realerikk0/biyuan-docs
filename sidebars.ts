@@ -120,8 +120,26 @@ const sidebars: SidebarsConfig = {
         {
           type: 'doc',
           id: 'integrations/cursor',
-          label: 'Cursor',
+          label: 'Cursor 配置',
           className: 'sidebar-icon-cursor',
+        },
+        {
+          type: 'doc',
+          id: 'integrations/cursor-model-coverage',
+          label: 'Cursor 模型覆盖',
+          className: 'sidebar-icon-cursor',
+        },
+        {
+          type: 'doc',
+          id: 'integrations/trae',
+          label: 'TRAE IDE 配置',
+          className: 'sidebar-icon-trae',
+        },
+        {
+          type: 'doc',
+          id: 'integrations/trae-model-coverage',
+          label: 'TRAE IDE 模型覆盖',
+          className: 'sidebar-icon-trae',
         },
         {
           type: 'doc',
@@ -168,6 +186,12 @@ const sidebars: SidebarsConfig = {
       collapsible: true,
       collapsed: false,
       items: [
+        {
+          type: 'doc',
+          id: 'models/images',
+          label: '图片模型概览',
+          className: 'sidebar-icon-image',
+        },
         {
           type: 'doc',
           id: 'models/image-generation',

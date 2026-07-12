@@ -26,6 +26,15 @@ sidebar_position: 5
 
 `https://api.biyuan.ai/v1`
 
+Base URL 不是某个接口的完整请求地址。客户端或 SDK 会在它后面继续拼接具体路径，例如：
+
+| 填写类型 | 应填写 | 最终聊天请求地址 |
+| --- | --- | --- |
+| Base URL | `https://api.biyuan.ai/v1` | `https://api.biyuan.ai/v1/chat/completions` |
+| 完整端点 / Full URL | `https://api.biyuan.ai/v1/chat/completions` | 直接使用该地址 |
+
+应先确认客户端输入框要求的是 Base URL 还是完整端点。将 Base URL 填入 Full URL 输入框，可能导致请求只发送到 `/v1`；将完整端点填入会自动拼接路径的输入框，则可能出现重复的 `/chat/completions/chat/completions`。此外，部分客户端（如 NextChat、Cherry Studio）会自行拼接含 `/v1` 的完整路径，这类输入框应填写 `https://api.biyuan.ai`（不带 `/v1`），具体以对应客户端集成页说明为准。
+
 ### 2. 替换 API Key
 
 将原 OpenAI API Key 替换为彼源 AI 令牌。
@@ -36,7 +45,7 @@ sidebar_position: 5
 
 ## 当前已明确存在的 OpenAI 兼容路径
 
-根据当前仓库同步的 `relay.json`，彼源 AI 已明确提供以下 OpenAI 兼容路径：
+彼源 AI 网关当前已明确提供以下 OpenAI 兼容路径：
 
 - `GET /v1/models`
 - `POST /v1/chat/completions`
@@ -54,6 +63,20 @@ sidebar_position: 5
 - Embeddings
 - 图片生成与编辑
 - 视频任务提交与查询
+
+## API 兼容不等于客户端功能兼容
+
+彼源 AI 提供某条兼容接口，不代表每个客户端都提供了对应的配置入口。例如：
+
+- 仅支持 Chat Completions 的客户端不能直接使用 Responses-only 模型
+- 自定义聊天模型入口通常不会调用图片生成或图片编辑接口
+- 客户端可能按模型名称切换服务商、附加参数，或在请求发出前按账号套餐拦截模型
+- 客户端中“配置已保存”不代表它已经向正确端点发送并完成请求
+
+因此，排查时应把两个问题分开验证：
+
+1. 使用 `curl` 或 SDK 验证模型与 API 端点本身可用
+2. 再确认目标客户端是否支持同一协议、路径和模型能力
 
 ## 适配性较高的场景
 

@@ -10,45 +10,26 @@ sidebar_position: 2
 
 **我已经有一张参考图了，想让彼源 AI 按描述去修改它，应该怎么发请求。**
 
-当前项目里已经明确暴露了 `POST /v1/images/edits`，OpenAPI 示例使用的是 `qwen-image-edit-plus`。  
-如果你在当前分组里看不到这个模型，先不要继续改参数，先去确认分组和模型权限。
+当前项目里已经明确暴露了 `POST /v1/images/edits`，但公开模型列表不会单独证明某个模型和渠道一定支持编辑。调用前建议分两步确认：先用 `GET /v1/models` 查看模型条目的 `supported_endpoint_types` 是否包含 `image-generation`（确认它是图片模型），再在控制台或渠道说明中确认该模型支持编辑。确认后将下面的 `<IMAGE_EDIT_MODEL>` 替换为实际模型 ID。
+如果当前分组看不到明确支持编辑的图片模型，先不要继续改参数，应先确认分组、渠道和模型权限。
+
+这里的完整端点是 `https://api.biyuan.ai/v1/images/edits`，不是仅到 `/v1` 的 Base URL。
 
 ## 什么时候先看这页
 
 - 你要做“给现有图片改风格 / 改背景 / 改主体”
 - 你在测试图像编辑能力
-- 你要验证参考图 URL 是否能被正常读取
+- 你要验证参考图文件是否能被正常上传
 
 ## 最小请求
 
 ```bash
 curl https://api.biyuan.ai/v1/images/edits \
-  -H "Content-Type: application/json" \
   -H "Authorization: Bearer <YOUR_TOKEN>" \
-  -d '{
-    "model": "qwen-image-edit-plus",
-    "input": {
-      "messages": [
-        {
-          "role": "user",
-          "content": [
-            {
-              "image": "https://example.com/source-image.jpg"
-            },
-            {
-              "text": "保留主体构图，把背景改成雨夜街头霓虹灯氛围，整体更有电影感"
-            }
-          ]
-        }
-      ]
-    },
-    "parameters": {
-      "n": 1,
-      "prompt_extend": true,
-      "watermark": false,
-      "negative_prompt": ""
-    }
-  }'
+  -F "model=<IMAGE_EDIT_MODEL>" \
+  -F "image=@source-image.png" \
+  -F "prompt=保留主体构图，把背景改成雨夜街头霓虹灯氛围，整体更有电影感" \
+  -F "n=1"
 ```
 
 ## 你真正要检查的不是“有没有返回”，而是这 3 件事
@@ -59,25 +40,27 @@ curl https://api.biyuan.ai/v1/images/edits \
 
 ## 请求里最容易写错的地方
 
-### `content` 里要同时放 `image` 和 `text`
+### 使用 multipart 表单上传 `image`
 
-这条接口不是单独传 `prompt`。  
-你需要把参考图和修改说明都放进同一条消息里。
+图片编辑需要同时提供参考图与修改说明。上面的示例分别使用：
 
-最稳的顺序就是：
+- `image=@source-image.png` 上传本地参考图
+- `prompt=...` 提供明确的修改说明
 
-1. 先放 `image`
-2. 再放 `text`
+使用 `curl -F` 时不需要手动设置 `Content-Type`，`curl` 会自动生成包含 boundary 的 multipart 请求头。
 
-### `image` 最好先用稳定的公网 URL
+### `image` 最好先用常规本地文件
 
-如果你一开始就用复杂的临时链接、过期签名或受限地址，排错会很痛苦。  
-先用稳定 URL 把链路跑通，再换成你的正式资源。
+第一次验证建议使用体积适中、格式常见的 PNG 或 JPEG 文件。先排除文件损坏、路径错误和极端分辨率，再换成正式资源。
 
 ### `n`
 
 控制一次返回几张。  
 第一次调试建议先用 `1`，不然你会把“请求问题”和“多结果选择问题”混在一起。
+
+## 与 TRAE、Cursor 的兼容边界
+
+TRAE 和 Cursor 的自定义聊天模型入口不会调用 `/v1/images/edits`。聊天界面的“多模态”通常表示模型能够理解图片输入，不代表它能够执行图片生成或编辑。图片编辑模型应通过本页 API、支持图片编辑端点的客户端，或自建后端调用。
 
 ## 最适合先做的 3 类编辑
 
@@ -108,9 +91,9 @@ curl https://api.biyuan.ai/v1/images/edits \
 
 ## 最容易失败的 4 个原因
 
-### 1. 参考图地址本身不可访问
+### 1. 参考图文件没有正确上传
 
-这类问题看起来像模型失败，实际上常常是资源根本没读到。
+这类问题看起来像模型失败，实际上常常是本地路径错误、文件损坏或 multipart 请求结构不正确。
 
 ### 2. 修改指令太宽
 
@@ -130,7 +113,7 @@ curl https://api.biyuan.ai/v1/images/edits \
 
 最稳的走法是：
 
-1. 先拿一张稳定可访问的参考图
+1. 先拿一张常规、可正常打开的本地参考图
 2. 只写一句很明确的修改要求
 3. 先请求 `n = 1`
 4. 成功后再逐步增加复杂度
