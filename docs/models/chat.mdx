@@ -114,10 +114,10 @@ curl https://api.biyuan.ai/v1/messages \
 - 模型是否只支持 `/v1/responses`，而客户端实际只会调用 `/v1/chat/completions`
 - 流式响应与工具调用组合是否能被客户端正确解析
 
-建议先用最小的 `model + messages` 请求建立基线，再一次只增加一类能力。TRAE 与 Cursor 的当前覆盖结论和代表模型实测记录见：
+建议先用最小的 `model + messages` 请求建立基线，再一次只增加一类能力。有关客户端支持的模型类型和配置方法，请参阅：
 
 - [TRAE IDE 模型覆盖](/docs/integrations/trae-model-coverage)
-- [Cursor 模型覆盖](/docs/integrations/cursor-model-coverage)
+- [Cursor](/docs/integrations/cursor)
 
 ## 常见问题
 

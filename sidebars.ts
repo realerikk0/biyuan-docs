@@ -120,13 +120,7 @@ const sidebars: SidebarsConfig = {
         {
           type: 'doc',
           id: 'integrations/cursor',
-          label: 'Cursor 配置',
-          className: 'sidebar-icon-cursor',
-        },
-        {
-          type: 'doc',
-          id: 'integrations/cursor-model-coverage',
-          label: 'Cursor 模型覆盖',
+          label: 'Cursor',
           className: 'sidebar-icon-cursor',
         },
         {

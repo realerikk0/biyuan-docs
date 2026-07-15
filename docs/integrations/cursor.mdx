@@ -1,61 +1,40 @@
 ---
-title: "Cursor 配置"
-description: "在 Cursor 中配置彼源 AI OpenAI 兼容 Base URL、令牌和自定义模型"
+title: "Cursor"
+description: "在 Cursor 中配置彼源 AI 令牌、服务地址和聊天模型"
 sidebar_position: 2
 ---
 
-# Cursor 配置
+# Cursor
 
-本页说明如何在 Cursor 中配置彼源 AI 的 OpenAI 兼容接口。模型级结论和当前验证边界见 [Cursor 模型覆盖](/docs/integrations/cursor-model-coverage)。
+按照以下步骤，你可以把彼源 AI 连接到 Cursor，并在 Chat 或 Agent 中选择彼源 AI 提供的聊天模型。
 
-:::warning 当前套餐限制
+## 开始前准备
 
-在 Windows 11、Cursor 3.11.13 的实测中，Free Plan 可以保存 API Key、Base URL 和自定义模型，但发送命名模型时会在请求发出前提示：Free plans can only use Auto。彼源 AI 因此收不到请求。
-
-要完成彼源 AI 自定义模型的真实调用验证，需要使用允许命名模型的 Cursor 套餐。登录 Cursor 本身不能解除该限制，也不会代替彼源 AI API 令牌。
-
-:::
-
-## 适用范围
-
-据 Cursor 官方说明，自定义 API Key 仅适用于标准聊天模型；Tab 补全等专用功能继续使用 Cursor 内置模型。其中 OpenAI 自定义 Key 的明确范围是标准、非 reasoning 聊天模型。Agent、Tab、Apply 或其他专用能力不能仅凭 Chat 成功就判定受支持。
-
-参考：[Cursor API Keys 官方说明](https://cursor.com/docs/settings/api-keys)。
-
-## 前置条件
-
-| 项目 | 说明 |
+| 项目 | 需要准备的内容 |
 | --- | --- |
-| Cursor | 已安装并登录 |
-| Cursor 套餐 | 需要允许选择命名模型；Free Plan 的当前实测会在发出网络请求前阻断 |
-| 彼源 AI 令牌 | 建议创建 Cursor 专用令牌 |
-| Base URL | `https://api.biyuan.ai/v1` |
-| 模型 ID | 以控制台或 `GET /v1/models` 为准 |
+| Cursor | 已安装并登录，且当前套餐支持选择自定义模型 |
+| 彼源 AI 令牌 | 在[令牌管理](/docs/platform/token-management)中创建或复制一个可用令牌 |
+| 服务地址（Base URL） | `https://api.biyuan.ai/v1` |
+| 模型 ID | 从[彼源 AI 模型列表](https://biyuan.ai/models)复制要使用的完整模型 ID |
 
-不要把真实令牌写进项目文件、公开截图、问题反馈或代码仓库。
+本页配置用于 Cursor 的 Chat 和 Agent。代码自动补全（Tab）等 Cursor 专属功能仍可能使用 Cursor 自带模型。
 
-## 配置 OpenAI 兼容接口
+## 配置 Cursor
 
 ### 1. 打开 Models 设置
 
-在 Cursor 中进入：
+进入 `Cursor Settings（设置） -> Models（模型）`，然后展开 `API Keys（API 密钥）` 区域。
 
-```text
-Cursor Settings -> Models
-```
+### 2. 填写并启用彼源 AI 令牌
 
-展开默认折叠的 `API Keys` 区域。
-
-### 2. 保存并启用彼源 AI 令牌
-
-1. 在 `OpenAI API Key` 中填写彼源 AI 专用令牌
-2. 等待界面显示 `Secret saved`
+1. 在 `OpenAI API Key` 中填写彼源 AI 令牌
+2. 等待界面显示 `Secret saved（已保存）`
 3. 打开 `OpenAI API Key` 开关
-4. 在确认对话框中确认启用
+4. 在确认对话框中选择启用
 
-如果你参考的教程提到 `Verify` 按钮，那是旧版 Cursor 的流程；Cursor 3.11.13 的实测界面是先保存 Secret，再开启对应开关。
+如果界面中没有 `Verify` 按钮，保存令牌后直接打开 `OpenAI API Key` 开关即可。
 
-### 3. 覆盖 OpenAI Base URL
+### 3. 设置服务地址
 
 1. 打开 `Override OpenAI Base URL`
 2. 填写：
@@ -64,83 +43,114 @@ Cursor Settings -> Models
 https://api.biyuan.ai/v1
 ```
 
-这里填写的是 Base URL，Cursor 会继续拼接聊天接口路径。不要填写到 `/chat/completions`，也不要省略 `/v1`。
+请完整填写上面的地址。不要在后面添加 `/chat/completions`，也不要删除 `/v1`，否则 Cursor 将无法连接到正确的聊天接口。
 
-### 4. 添加自定义模型
+### 4. 添加聊天模型
 
-在 `Add or search model` 中输入完整模型 ID：
+先从[彼源 AI 模型列表](https://biyuan.ai/models)复制一个文本模型的完整 ID，然后在 `Add or search model` 中输入该 ID：
 
 1. 点击 `Add Custom Model`
-2. 在内联输入框确认模型名称
+2. 在随后出现的输入框中确认模型 ID
 3. 点击 `Add`
-4. 确认该模型右侧开关已打开
+4. 确认模型右侧的开关已经打开
 
-Cursor 可以保存多个自定义模型，但当前需要逐个添加，没有从彼源 AI 一次导入全部模型的入口。
+如需使用多个模型，请重复以上步骤逐个添加。
 
-### 5. 选择命名模型并发送测试
+### 5. 发送第一条消息
 
-在 Chat 或 Agent 的模型选择器中选择刚添加的完整模型 ID，不要选择 `Auto`。然后发送：
+回到 Chat 或 Agent，在模型选择器中选择刚添加的模型，不要选择 `Auto`。然后发送一条简单消息，例如：
 
 ```text
 只回复 OK
 ```
 
-最后到彼源 AI 控制台确认存在对应调用记录、模型 ID 和 request id。`Auto` 是 Cursor 自己的自动路由，不能用来证明请求经过彼源 AI。
+如果收到正常回复，并且彼源 AI 控制台中出现对应的调用记录，说明配置成功。`Auto` 会由 Cursor 自己选择模型，不一定使用彼源 AI。
 
-## 服务商路由限制
+## 选择模型
 
-Cursor 当前分别提供 OpenAI、Anthropic 和 Google API Key 配置：
+彼源 AI 的模型会持续更新。请以[模型列表](https://biyuan.ai/models)显示的名称和可用状态为准，并复制模型卡片上的完整 ID。
 
-- 只有 OpenAI 区域提供可见的自定义 Base URL 覆盖
-- 界面说明 `claude-` 开头的模型会使用 Anthropic API Key
-- Gemini 可能进入 Google 的服务商分支
+### GPT 和 Grok 聊天模型
 
-因此，名称以 `claude-` 或 `gemini-` 开头的彼源 AI 模型存在服务商路由风险：即使自定义模型可以添加，也可能不走 OpenAI Base URL。完成付费套餐下的真实网络验证前，不应把这些模型标记为 Cursor 已支持。
+GPT 和 Grok 的文本模型可按本页步骤添加。首次配置建议先使用 `gpt-4o-mini`，确认连接成功后再添加其他模型。
 
-## 验证标准
+| 品牌 | 模型 ID |
+| --- | --- |
+| GPT | `gpt-4o-mini`、`gpt-5.3-chat`、`gpt-5.4`、`gpt-5.4-mini`、`gpt-5.4-nano`、`gpt-5.5`、`gpt-5.6-luna`、`gpt-5.6-sol`、`gpt-5.6-terra` |
+| Grok | `grok-4-1-fast-non-reasoning`、`grok-4-1-fast-reasoning`、`grok-4.20-0309-non-reasoning`、`grok-4.20-0309-reasoning`、`grok-4.3`、`grok-4.5` |
 
-一个模型只有同时满足下面条件，才算通过 Cursor 接入：
+如果 Cursor 提示某个名称中带有 `reasoning`（推理）的模型不可用，请改用 `gpt-4o-mini` 或名称中包含 `non-reasoning`（不启用推理）的 Grok 模型。
 
-1. 当前彼源 AI 令牌可以在 `GET /v1/models` 中看到该模型
-2. Cursor 可以添加并明确选中该模型，而不是 `Auto`
-3. 发送最小请求后得到标准聊天回复
-4. 彼源 AI 控制台出现对应请求和 request id
-5. 如文档声称支持 Agent、工具或文件编辑，还需对该能力单独测试
+### Claude 和 Gemini 模型
 
-配置保存成功、模型出现在选择器中，或 Cursor 显示套餐提示，都不等于彼源 AI 模型调用成功。
+Cursor 可能把名称以 `claude-` 或 `gemini-` 开头的模型交给内置的 Anthropic 或 Google 连接，而不是使用上面填写的彼源 AI 服务地址。
+
+| 品牌 | 模型 ID |
+| --- | --- |
+| Claude | `claude-fable-5`、`claude-haiku-4-5`、`claude-opus-4-6`、`claude-opus-4-7`、`claude-opus-4-8`、`claude-sonnet-4-6`、`claude-sonnet-5` |
+| Gemini | `gemini-3-flash-preview`、`gemini-3.1-pro-preview`、`gemini-3.5-flash` |
+
+如果选择这些模型后，彼源 AI 控制台中没有调用记录，请改用上面的 GPT 或 Grok 聊天模型。使用 Claude 模型也可以参考 [Claude Code](/docs/integrations/claude-code)，使用其他模型可以参考 [TRAE IDE](/docs/integrations/trae)。
+
+### 不能通过 Cursor 聊天入口使用的模型
+
+以下模型需要使用 Responses API（一种独立的开发接口），不能通过本页的自定义聊天入口使用：
+
+- `gpt-5.3-codex`
+- `gpt-5.4-pro`
+- `grok-4.20-multi-agent-0309`
+
+以下模型用于生成图片，也不能作为 Cursor 聊天模型添加：
+
+- `doubao-seedream-4-5-251128`
+- `doubao-seedream-5-0-260128`
+- `gemini-2.5-flash-image`
+- `gemini-3.1-flash-image-preview`
+- `gemini-3-pro-image-preview`
+- `gpt-image-1.5`
+- `gpt-image-2`
+- `mai-image-2-5`
+- `mai-image-2-5-flash`
+
+如需生成图片，请使用[文生图接口](/docs/models/image-generation)。
+
+## 哪些功能会使用彼源 AI
+
+| Cursor 功能 | 使用方式 |
+| --- | --- |
+| Chat | 使用你在模型选择器中选中的彼源 AI 聊天模型 |
+| Agent | 可以使用所选聊天模型；工具和文件操作能力取决于模型与 Cursor 版本 |
+| Tab 代码自动补全 | 继续使用 Cursor 自带模型 |
+| 图片生成 | 不使用聊天模型入口，请改用彼源 AI 图片接口 |
 
 ## 常见问题
 
 ### 提示 Named models unavailable
 
-如果提示 Free plans can only use Auto，说明 Cursor 在发出请求前按套餐拦截。此时彼源 AI 日志中不会有请求，应先处理 Cursor 套餐限制。
+这表示当前 Cursor 套餐不允许选择自定义模型。要继续使用彼源 AI，请更换为支持自定义模型的 Cursor 套餐。
 
 ### 已添加模型，但彼源 AI 没有调用记录
 
-依次确认：
+请依次检查：
 
-- 模型选择器中选中的是完整命名模型，不是 `Auto`
-- `OpenAI API Key` 和 `Override OpenAI Base URL` 两个开关都已开启
-- Base URL 是 `https://api.biyuan.ai/v1`
-- 模型名没有被 Cursor 路由到 Anthropic 或 Google 分支
-- 当前套餐允许使用命名模型
+- 模型选择器中选中的是刚添加的完整模型 ID，而不是 `Auto`
+- `OpenAI API Key` 和 `Override OpenAI Base URL` 两个开关都已打开
+- 服务地址是 `https://api.biyuan.ai/v1`
+- 当前 Cursor 套餐支持选择自定义模型
+- 如果模型名称以 `claude-` 或 `gemini-` 开头，先改用 GPT 或 Grok 聊天模型重试
 
-### 模型能聊天，但 Tab 没变化
+### 聊天可以使用，但 Tab 代码补全没有变化
 
-这是 Cursor 自定义 API Key 的能力边界。Tab 等专用功能可能继续使用 Cursor 内置模型，不一定通过彼源 AI。
+这是正常现象。本页配置只影响 Chat 和 Agent；Tab 代码自动补全仍由 Cursor 提供。
 
-### Responses 或图片模型能否添加
+### 如何切回 Cursor 自带模型
 
-添加名称不代表协议受支持。按 Cursor 官方对自定义 API Key 的说明，标准自定义聊天入口预期不会因为模型名而改为调用 `/v1/responses` 或 `/v1/images/generations`；在付费套餐下完成负例验证前，这两类模型都不应通过本页方法接入。
-
-### 如何切回 Cursor 原生模型
-
-选择 Cursor 原生模型前，应关闭 `OpenAI API Key` 开关。不要只关闭 `Override OpenAI Base URL` 而保留 API Key 开关：那样 Cursor 会把彼源 AI 令牌发送到 OpenAI 官方服务，既会鉴权失败，也会把令牌泄露给第三方。切回彼源 AI 时再重新开启两个开关，并明确选择自定义模型。
+先关闭 `OpenAI API Key` 和 `Override OpenAI Base URL` 两个开关，再选择 Cursor 自带模型。需要重新使用彼源 AI 时，再打开这两个开关并选择已添加的模型。
 
 ## 继续阅读
 
-- [Cursor 模型覆盖](/docs/integrations/cursor-model-coverage)
-- [TRAE IDE 配置](/docs/integrations/trae)
-- [OpenAI 兼容说明](/docs/api-reference/openai-compatibility)
+- [彼源 AI 模型列表](https://biyuan.ai/models)
 - [令牌管理](/docs/platform/token-management)
+- [文生图](/docs/models/image-generation)
 - [HTTP 状态码与客户端排查](/docs/faq/http-status-codes)
+- [OpenAI 兼容说明](/docs/api-reference/openai-compatibility)
