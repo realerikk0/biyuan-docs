@@ -22,9 +22,9 @@ Claude Code 是 Anthropic 提供的命令行编码助手，可以在终端中阅
 | 项目 | 说明 |
 | --- | --- |
 | Claude Code | 已在本机安装并可运行 `claude` 命令 |
-| API endpoint | `https://api.biyuan.ai` |
+| API endpoint | `https://api.biyuan.ai`，即其他页面说的服务地址（Base URL），Claude Code 这里填不带 `/v1` 的地址 |
 | 彼源 AI 令牌 | 在“令牌管理”中创建的 `sk-` 开头令牌 |
-| 模型名称 | 当前令牌可用的 Claude 模型名称，例如 `claude-sonnet-4-6`，以控制台显示为准 |
+| 模型名称 | 从[模型广场](https://biyuan.ai/models)复制 Claude 系列模型 ID，例如 `claude-sonnet-4-6`；令牌设置了模型限制时，以 `GET /v1/models` 返回为准 |
 
 > Claude Code 会在 `ANTHROPIC_BASE_URL` 后自动请求 Claude Messages 路径。配置彼源 AI 时请填写根地址 `https://api.biyuan.ai`，不要填写成 `https://api.biyuan.ai/v1`。
 
@@ -75,7 +75,7 @@ claude --version
 进入彼源 AI 控制台：
 
 ```txt
-令牌管理 -> 新建令牌
+令牌管理 -> 添加令牌
 ```
 
 建议为 Claude Code 单独创建一个令牌，例如 `claude-code-mac`、`claude-code-work`。这样后续查看消耗、停用令牌或排查问题时更清晰。
@@ -172,7 +172,7 @@ claude --model claude-sonnet-4-6
 1. 执行 `claude --version`，确认 Claude Code 已安装。
 2. 在同一终端中执行 `echo $ANTHROPIC_BASE_URL`，确认 endpoint 已生效。
 3. 启动 `claude`，发送一个简单问题。
-4. 在彼源 AI 控制台查看调用记录和额度消耗。
+4. 回到彼源 AI 控制台，打开「使用日志」，能看到刚才这条请求（模型、时间、消耗），说明接入成功。
 5. 如需切换模型，在 Claude Code 中执行 `/model` 或重新设置 `ANTHROPIC_MODEL`。
 
 ## 常见问题
@@ -233,7 +233,7 @@ export ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION="通过彼源 AI 接入的 Clau
 
 ### 如何确认请求是否经过彼源 AI
 
-最直接的方式是在彼源 AI 控制台查看调用记录。如果 Claude Code 请求成功，但控制台没有记录，通常说明当前终端没有使用彼源 AI endpoint，或启动 Claude Code 时未加载对应环境变量。
+回到彼源 AI 控制台，打开「使用日志」，能看到刚才这条请求（模型、时间、消耗），说明请求经过了彼源 AI。如果 Claude Code 请求成功，但「使用日志」里没有这条请求，通常说明当前终端没有使用彼源 AI endpoint，或启动 Claude Code 时未加载对应环境变量。
 
 ## 官方参考
 

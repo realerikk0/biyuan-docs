@@ -30,7 +30,7 @@ codex --version
 
 - 希望在终端中使用 Codex 处理本地代码仓库。
 - 希望通过彼源 AI 令牌接入可用模型。
-- 希望把 Codex CLI 的调用记录、额度和权限统一纳入彼源 AI 控制台管理。
+- 希望把 Codex CLI 的使用日志、额度和权限统一纳入彼源 AI 控制台管理。
 - 希望为 Codex CLI 单独配置模型 provider，而不影响其他客户端。
 
 ## 前置条件
@@ -42,7 +42,7 @@ codex --version
 | Codex CLI | 已安装并可运行 `codex` 命令 |
 | API endpoint | `https://api.biyuan.ai/v1` |
 | 彼源 AI 令牌 | 在“令牌管理”中创建的 `sk-` 开头令牌 |
-| 模型名称 | 当前令牌可用且适合 Codex CLI 的模型名称，以控制台显示为准 |
+| 模型名称 | 从[模型广场](https://biyuan.ai/models)复制适合 Codex CLI 的模型 ID；令牌设置了模型限制时，以 `GET /v1/models` 返回为准 |
 
 建议为 Codex CLI 单独创建令牌，不要复用生产服务、团队共享或其他客户端正在使用的高权限令牌。
 
@@ -64,7 +64,7 @@ codex --version
 进入彼源 AI 控制台：
 
 ```txt
-令牌管理 -> 新建令牌
+令牌管理 -> 添加令牌
 ```
 
 建议命名为 `codex-cli-mac`、`codex-cli-work`、`codex-cli-project` 等便于识别的名称。这样后续查看消耗、停用令牌或排查请求时更清晰。
@@ -154,7 +154,7 @@ codex --profile biyuan --model gpt-5.3-codex
 请总结这个项目的目录结构，并说明主要入口文件。
 ```
 
-如果 Codex 能正常返回，并且彼源 AI 控制台中出现调用记录，说明接入已经完成。
+如果 Codex 能正常返回，回到彼源 AI 控制台，打开「使用日志」，能看到刚才这条请求（模型、时间、消耗），说明接入成功。
 
 ## 验证方法
 
@@ -165,7 +165,7 @@ codex --profile biyuan --model gpt-5.3-codex
 3. 在同一终端中执行 `echo $BIYUAN_API_KEY`，确认令牌环境变量已生效。
 4. 使用 `codex --profile biyuan` 启动。
 5. 发送一条简单请求。
-6. 回到彼源 AI 控制台查看调用记录和额度消耗。
+6. 回到彼源 AI 控制台，打开「使用日志」，能看到刚才这条请求（模型、时间、消耗），说明接入成功。
 
 ## 注意事项
 
@@ -223,7 +223,7 @@ export BIYUAN_API_KEY="<你的彼源 AI 令牌>"
 
 ### 如何确认请求是否经过彼源 AI
 
-最直接的方式是在彼源 AI 控制台查看调用记录。若 Codex CLI 返回成功，但控制台没有记录，通常说明当前 profile 未生效，或 Codex 仍在使用原有 provider。
+最直接的方式是回到彼源 AI 控制台，打开「使用日志」，看是否有刚才这条请求。若 Codex CLI 返回成功，但「使用日志」中没有这条请求，通常说明当前 profile 未生效，或 Codex 仍在使用原有 provider。
 
 ## 官方参考
 
