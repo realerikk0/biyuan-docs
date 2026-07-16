@@ -6,7 +6,9 @@ sidebar_position: 6
 
 # Open WebUI
 
-Open WebUI 是一款可自部署的 Web 聊天前端，支持通过 OpenAI-compatible API 连接外部模型服务。接入彼源 AI 后，用户可以在 Open WebUI 中选择彼源 AI 提供的模型进行聊天，并在彼源 AI 控制台查看调用记录与额度消耗。
+本页需要用 Docker 部署服务（Docker 是一种把软件打包运行的工具，需要一定动手能力）。只想聊天、不想部署的话，改用 [Cherry Studio](/docs/integrations/cherry-studio) 或 [Lobe Chat](/docs/integrations/lobe-chat)。
+
+Open WebUI 是一款可自部署的 Web 聊天前端，支持通过 OpenAI-compatible API 连接外部模型服务。接入彼源 AI 后，用户可以在 Open WebUI 中选择彼源 AI 提供的模型进行聊天，并在彼源 AI 控制台「使用日志」中查看每一条请求与额度消耗。
 
 ## 安装 Open WebUI
 
@@ -44,8 +46,8 @@ http://localhost:3000
 | --- | --- |
 | Open WebUI | 已安装并可以进入管理设置 |
 | API Base URL | `https://api.biyuan.ai/v1` |
-| API Key | 在“令牌管理”中创建的 `sk-` 开头令牌 |
-| 模型名称 | 当前令牌可用的模型名称，以控制台显示为准 |
+| API Key | 在「令牌管理」中创建的 `sk-` 开头令牌 |
+| 模型名称 | 从[模型广场](https://biyuan.ai/models)复制模型 ID；令牌设置了模型限制时，以 `GET /v1/models` 返回为准 |
 
 建议为 Open WebUI 单独创建令牌，不要复用生产服务、团队共享或其他客户端正在使用的高权限令牌。
 
@@ -67,7 +69,7 @@ http://localhost:3000
 进入彼源 AI 控制台：
 
 ```txt
-令牌管理 -> 新建令牌
+令牌管理 -> 添加令牌
 ```
 
 建议命名为 `open-webui`、`openwebui-team`、`openwebui-prod` 等便于识别的名称。后续查看 Open WebUI 消耗、停用令牌或排查请求时，可以直接定位到对应令牌。
@@ -101,7 +103,7 @@ Open WebUI 会使用标准 Bearer token 调用 provider 的 `/models` 接口进�
 示例：
 
 ```txt
-gpt-4.1
+gpt-5.4
 ```
 
 模型名称必须与彼源 AI 控制台显示一致。首次验证建议只添加一个模型，确认链路正常后再逐步扩展。
@@ -114,7 +116,7 @@ gpt-4.1
 请用一句话介绍你自己。
 ```
 
-如果 Open WebUI 能正常返回，并且彼源 AI 控制台中出现调用记录，说明接入已经完成。
+回到彼源 AI 控制台，打开「使用日志」，能看到刚才这条请求（模型、时间、消耗），说明接入成功。
 
 ## 环境变量方式
 
@@ -157,7 +159,7 @@ OPENAI_API_KEY="<你的彼源 AI 令牌>"
 4. 如需限制模型，在 `Model IDs (Filter)` 中添加一个模型名称。
 5. 保存连接。
 6. 在聊天界面选择目标模型并发送测试消息。
-7. 回到彼源 AI 控制台查看调用记录和额度消耗。
+7. 回到彼源 AI 控制台，打开「使用日志」，能看到刚才这条请求（模型、时间、消耗），说明接入成功。
 
 ## 注意事项
 
@@ -217,7 +219,7 @@ Open WebUI 按 OpenAI-compatible API 调用彼源 AI，因此这里需要包含 
 
 ### 如何确认请求是否经过彼源 AI
 
-最直接的方式是在彼源 AI 控制台查看调用记录。若 Open WebUI 返回成功，但控制台没有记录，通常说明当前请求没有使用彼源 AI endpoint，或正在使用其他 provider 配置。
+最直接的方式是回到彼源 AI 控制台，打开「使用日志」，看有没有刚才这条请求（模型、时间、消耗）。若 Open WebUI 返回成功，但「使用日志」里没有这条请求，通常说明当前请求没有使用彼源 AI endpoint，或正在使用其他 provider 配置。
 
 ## 官方参考
 

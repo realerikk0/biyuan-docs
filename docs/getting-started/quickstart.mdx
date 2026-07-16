@@ -1,118 +1,87 @@
 ---
 title: "快速开始"
-description: "完成彼源 AI 的首次登录、令牌创建与 API 请求验证"
+description: "四步跑通彼源 AI：注册、创建令牌、选模型、发送第一次请求。"
 sidebar_position: 2
 ---
 
 # 快速开始
 
-本文用于完成彼源 AI 的首次接入验证，包括控制台登录、令牌创建、环境变量配置以及第一条 API 请求的发送。
+本页带你从零跑通彼源 AI：**注册 → 创建令牌 → 选模型 → 发送第一次请求**。全程约 5 分钟。
 
-## 前置条件
+只想在网页上聊天、不写代码？跳到[操练场](/docs/getting-started/playground)或[一键打开聊天应用](/docs/getting-started/how-to-chat)。
 
-开始前，请确认已具备以下条件：
+## 第一步：注册并登录
 
-- 控制台地址：`https://biyuan.ai`
-- API 地址：`https://api.biyuan.ai/v1`
-- 一个可登录控制台的账号
-- 创建 API 令牌所需的基础权限
-
-## 第一步：登录控制台
-
-登录控制台后，建议优先确认以下信息：
-
-- 当前账号是否具备创建令牌的权限
-- 当前账号默认可用的分组
-- 当前余额或额度是否足以完成测试请求
+1. 打开 [https://biyuan.ai](https://biyuan.ai)。
+2. 点右上角「登录 / 注册」，注册并登录后进入控制台。
 
 ## 第二步：创建令牌
 
-进入令牌管理页面后，建议创建一个新的测试令牌，而不是直接复用历史令牌。该做法有助于：
+令牌（Token）就是调用 API 用的密钥，以 `sk-` 开头。
 
-- 分离首次验证与历史流量
-- 降低额度、权限和分组排查的复杂度
-- 为后续不同客户端建立独立审计边界
+:::info 先看一眼余额
+令牌能分配的额度来自账户余额。新注册账户是否附带试用额度，以控制台「钱包管理」显示的余额为准；余额为 0 就先充值，否则后面发请求会遇到 403。
+:::
 
-创建时建议至少确认以下字段：
+1. 在控制台左侧打开 **令牌管理**。
+2. 点 **添加令牌**，填写：
+   - **名称**：写清用途，方便日后分辨，例如 `first-test`、`cursor`。
+   - **令牌分组**：选 `default`（默认计划）即可。
+   - **金额**：够测试就行；或直接打开「无限额度」（仍受账户剩余额度约束）。
+3. 保存后，点新令牌的**复制**按钮，得到形如 `sk-xxxxxxxx` 的密钥。
 
-- 令牌名称：如 `local-test`、`cursor-dev`、`ci-bot`
-- 分组：选择符合当前验证目标的分组
-- 额度：足以完成首轮验证
-- 过期时间：临时测试可设置较短周期
-- 模型限制：首次验证阶段不建议设置过窄
+:::warning 保管好你的令牌
+令牌等同于密码。不要贴进截图、聊天记录、公开仓库或工单。怀疑泄露就回到「令牌管理」停用或重建。
+:::
 
-## 第三步：配置环境变量
+## 第三步：选一个模型
 
-建议将令牌保存为环境变量，而非直接写入代码仓库或脚本文件。
+打开[模型广场](https://biyuan.ai/models)，挑一个模型，点 **复制模型 ID**。
 
-```bash
-export BIYUAN_API_KEY="<YOUR_TOKEN>"
-export BIYUAN_BASE_URL="https://api.biyuan.ai/v1"
-```
+模型和价格会更新，始终以模型广场为准。
 
-该方式便于在 `curl`、脚本和第三方客户端之间复用同一组配置。
+## 第四步：发送第一次请求
 
-## 第四步：验证模型列表
+### 方式一：操练场（推荐，无代码）
 
-建议优先执行模型列表查询，以确认鉴权和基础连通性已经建立。
+不想用命令行？到[操练场](/docs/getting-started/playground)选同一个模型发一句话，能收到回复就算跑通——账号和额度都正常。注意：操练场用的是网页登录身份，验证不了你第二步创建的令牌；令牌要靠方式二（或任一客户端）实际调用一次来验证。
 
-```bash
-curl "$BIYUAN_BASE_URL/models" \
-  -H "Authorization: Bearer $BIYUAN_API_KEY"
-```
+### 方式二：终端 curl（可选）
 
-如成功返回模型列表，通常说明以下条件已经满足：
+终端是电脑自带的命令输入窗口（macOS 打开「终端/Terminal」，Windows 打开 PowerShell）；curl 是系统自带的发请求工具，粘贴整段命令回车即可。
 
-- 域名可达
-- 令牌有效
-- 请求头正确
-- 当前令牌具备基础调用权限
-
-## 第五步：发送第一条聊天请求
+把下面命令里的 `<YOUR_TOKEN>` 换成第二步复制的令牌；示例里的 `gpt-5.4` 换成你在第三步复制的模型 ID：
 
 ```bash
-curl "$BIYUAN_BASE_URL/chat/completions" \
+curl https://api.biyuan.ai/v1/chat/completions \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $BIYUAN_API_KEY" \
+  -H "Authorization: Bearer <YOUR_TOKEN>" \
   -d '{
     "model": "gpt-5.4",
     "messages": [
-      {"role": "system", "content": "你是一个简洁的助手。"},
-      {"role": "user", "content": "请用一句话介绍彼源 AI。"}
+      {"role": "user", "content": "用一句话介绍你自己。"}
     ]
   }'
 ```
 
-如返回结果中包含 `choices`，则说明首次 API 请求已成功建立。
+**看到什么算成功**：返回一大段文字，能在里面找到 `choices` 和模型的回答。你的第一次调用就成功了。
 
-## 常见问题
+想接着接入 Cursor、Claude Code 等工具？带上同一个令牌即可，见[接入开发工具](/docs/integrations/cursor)。
 
-### 401 未认证
+## 遇到问题
 
-建议优先检查：
+| 你看到 | 原因 | 怎么办 |
+| --- | --- | --- |
+| `401` / `无效的令牌` | 令牌没带上、复制不全或已停用 | 确认请求头（随请求一起发送的身份信息）是 `Authorization: Bearer sk-...`（`Bearer` 后面跟你的令牌），重新完整复制令牌 |
+| `该令牌无权访问模型` | 令牌限制了可用模型，或模型名写错 | 换一个模型 ID，或新建一个不限模型的令牌（添加令牌时「模型限制」留空） |
+| `该令牌额度已用尽`（403） | 这个令牌自身的限额用完了，给账户充值不能解除 | 到「令牌管理」新建一个金额更高或无限额度的令牌并更换使用；「用户额度不足」才是账户余额不够，去「钱包管理」充值 |
+| `404` / `Invalid URL` | 地址漏了 `/v1` | SDK 和标准 OpenAI 客户端用 `https://api.biyuan.ai/v1`；会自行拼接 `/v1` 的客户端（如 Cherry Studio、NextChat、Claude Code）按各自接入页填不带 `/v1` 的地址 |
+| `429` | 触发频率限制 | 先等几秒再重试；还不行就把每次的等待时间翻倍（这个做法叫「指数退避」） |
 
-- 是否携带 `Authorization: Bearer ...`
-- 令牌是否完整复制
-- 当前令牌是否已停用、过期或无效
-
-### 模型不存在或不可用
-
-常见原因包括：
-
-- 当前用户权限未开放该模型
-- 令牌设置了模型限制
-- 模型名称填写错误
-
-### 429 或超时
-
-建议检查：
-
-- 当前模型是否适合高并发或长输出场景
-- 当前请求是否携带过长上下文
-- 是否需要降低并发、缩短输出或稍后重试
+更多错误见[错误与状态码](/docs/platform/errors-and-retries)。
 
 ## 继续阅读
 
-- [令牌管理](/docs/platform/token-management)
-- [API 快速开始](/docs/getting-started/api-quickstart)
-- [Cursor](/docs/integrations/cursor)
+- [API 快速开始](/docs/getting-started/api-quickstart)：把它接进代码
+- [令牌管理](/docs/platform/token-management)：按用途拆分令牌
+- [接入 Cursor](/docs/integrations/cursor)

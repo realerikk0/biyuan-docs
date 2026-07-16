@@ -1,81 +1,87 @@
 ---
 title: "API 概览"
-description: "按能力说明彼源 AI 中转 API 的主要接口路径"
+description: "按能力速查彼源 AI 的主要 API 接口路径"
 sidebar_position: 6
 ---
 
 # API 概览
 
-彼源 AI API 以 OpenAI 兼容接口为主，当前按能力划分为聊天、Responses、图片和模型列表查询。
+彼源 AI 提供一套以 OpenAI 兼容为主的中转 API，覆盖聊天、补全、Responses、Claude Messages、嵌入、图片、音频、实时、视频、Rerank 和审核等能力。这页按能力列出主要路径，方便你快速找到要调用的接口。
 
-除特殊说明外，请求地址均以以下基础地址为前缀：
+## 基础地址
+
+除特别标注的接口（如 Kling 原生接口）外，接口都以这个服务地址（Base URL）为前缀：
 
 ```txt
-https://api.biyuan.ai
+https://api.biyuan.ai/v1
 ```
 
-## 聊天
+例如聊天接口的完整地址是 `https://api.biyuan.ai/v1/chat/completions`。鉴权方式统一见[鉴权方式](/docs/api-reference/authentication)。
 
-聊天接口用于多轮对话、文本生成、代码生成、信息抽取、内容改写、结构化回答等场景。大多数客户端和 OpenAI 兼容 SDK 会优先使用该接口。
+## 文本与对话
 
-对应路径：
+| 能力 | 方法与路径 | 说明 |
+| --- | --- | --- |
+| 聊天补全 | `POST /chat/completions` | 最常用，多数客户端和 OpenAI SDK 的默认接口 |
+| 文本补全 | `POST /completions` | 旧版 Completions 风格 |
+| Responses | `POST /responses` | 新版 OpenAI Responses 风格，支持工具调用与推理流程 |
+| Responses 压缩 | `POST /responses/compact` | 压缩长对话上下文 |
+| Claude Messages | `POST /messages` | Anthropic Messages 协议，需带 `anthropic-version` |
 
-- `POST /v1/chat/completions`
+## 向量与检索
 
-常见用途：
-
-- 普通问答
-- 多轮上下文对话
-- 代码解释与生成
-- 文档总结
-- JSON 或结构化内容生成
-
-## Responses
-
-Responses 接口用于 OpenAI Responses 风格的模型调用，适合需要更统一响应结构、工具调用、推理流程或更现代 OpenAI 接口形态的场景。
-
-对应路径：
-
-- `POST /v1/responses`
-- `POST /v1/responses/compact`
-
-常见用途：
-
-- 新版 OpenAI 风格应用接入
-- 多轮任务处理
-- 工具调用与复杂推理流程
-- 长对话压缩与上下文整理
+| 能力 | 方法与路径 | 说明 |
+| --- | --- | --- |
+| 嵌入向量 | `POST /embeddings` | 把文本转成向量，用于检索、聚类、相似度 |
+| 重排序 | `POST /rerank` | 对候选结果按相关性重新排序 |
 
 ## 图片
 
-图片接口用于生成图片或基于已有图片进行编辑。适合产品配图、创意素材、视觉草图、封面图和图像修改等场景。
+| 能力 | 方法与路径 | 说明 |
+| --- | --- | --- |
+| 文生图 | `POST /images/generations` | 按提示词生成图片 |
+| 图片编辑 | `POST /images/edits` | 基于已有图片修改 |
 
-对应路径：
+## 音频与实时
 
-- `POST /v1/images/generations`
-- `POST /v1/images/edits`
+| 能力 | 方法与路径 | 说明 |
+| --- | --- | --- |
+| 语音转文字 | `POST /audio/transcriptions` | 转写音频 |
+| 语音翻译 | `POST /audio/translations` | 转写并翻译为英文 |
+| 文字转语音 | `POST /audio/speech` | 合成语音 |
+| 实时（Realtime） | `wss://api.biyuan.ai/v1/realtime` | WebSocket 实时语音 / 对话；这是 WebSocket 连接，不是普通 HTTP 接口，详见[音频与 Realtime](/docs/models/audio-and-realtime) |
 
-常见用途：
+## 视频
 
-- 文生图
-- 图片局部编辑
-- 风格化生成
-- 视觉素材批量生成
-- 营销图、封面图、示意图制作
+| 能力 | 方法与路径 | 说明 |
+| --- | --- | --- |
+| 视频生成 | `POST /video/generations` | 提交视频生成任务 |
+| 查询视频任务 | `GET /video/generations/{task_id}` | 轮询任务状态 |
+| OpenAI 兼容视频 | `POST /videos`、`GET /videos/{task_id}` | OpenAI 风格的提交与查询 |
+| OpenAI 兼容取结果 | `GET /videos/{task_id}/content` | 任务完成后下载视频文件 |
+| Kling 文生视频 | `POST /kling/v1/videos/text2video`、`GET /kling/v1/videos/text2video/{task_id}` | Kling 原生文生视频：提交与状态查询 |
+| Kling 图生视频 | `POST /kling/v1/videos/image2video`、`GET /kling/v1/videos/image2video/{task_id}` | Kling 原生图生视频：提交与状态查询 |
 
-## 模型列表查询
+视频接口都是异步的：先提交任务拿到 `task_id`，再轮询查询结果。Kling 原生接口以 `https://api.biyuan.ai/kling/v1` 为前缀，其余接口都在 `/v1` 下。完整流程见[视频生成](/docs/models/video-generation)。
 
-模型列表查询用于查看当前令牌、分组和权限下可见的模型。首次接入、客户端配置、模型不可用排查时，建议先调用该接口。
+## 审核
 
-对应路径：
+| 能力 | 方法与路径 | 说明 |
+| --- | --- | --- |
+| 内容审核 | `POST /moderations` | 检测文本是否违规 |
 
-- `GET /v1/models`
-- `GET /v1beta/models`
+## 模型与账户
 
-常见用途：
+| 能力 | 方法与路径 | 说明 |
+| --- | --- | --- |
+| 模型列表 | `GET /models` | 查看当前令牌可见的模型 |
+| 模型详情 | `GET /models/{model}` | 查询单个模型信息 |
 
-- 验证 API Key 是否有效
-- 查看当前令牌可用模型
-- 确认可用分组和模型范围
-- 排查模型名称填写错误
-- 在客户端中同步模型列表
+余额请到控制台「钱包管理」查看，每条请求的消耗在「使用日志」查看。
+
+首次接入或排查「模型不可用」时，先调 `GET /models`——它能一步验证 Base URL、令牌和可见模型。
+
+## 继续阅读
+
+- [鉴权方式](/docs/api-reference/authentication)：令牌怎么传、401 / 403 怎么查
+- [OpenAI 兼容说明](/docs/api-reference/openai-compatibility)：从 OpenAI 迁移要改哪三项

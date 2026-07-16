@@ -6,7 +6,7 @@ sidebar_position: 5
 
 # OpenAI 兼容说明
 
-彼源 AI 的核心能力之一，是在较少修改现有代码或客户端配置的前提下完成 OpenAI 兼容接入。本文用于说明兼容范围、迁移步骤与常见限制。
+彼源 AI 支持 OpenAI 兼容接入：多数情况下不用改现有代码，只调整几项配置就能切换过来。下面说明要改什么、覆盖哪些接口，以及常见的坑。
 
 ## 兼容结论
 
@@ -43,35 +43,30 @@ Base URL 不是某个接口的完整请求地址。客户端或 SDK 会在它后
 
 应确认当前填写的模型名称在当前分组和当前令牌下实际可见，而不应直接照搬其他环境中的模型配置。
 
-## 当前已明确存在的 OpenAI 兼容路径
+## OpenAI 兼容的常用路径
 
-彼源 AI 网关当前已明确提供以下 OpenAI 兼容路径：
+以下路径都遵循 OpenAI 接口风格，可以直接用 OpenAI SDK 或兼容客户端调用（前缀为 Base URL `https://api.biyuan.ai/v1`）：
 
-- `GET /v1/models`
-- `POST /v1/chat/completions`
-- `POST /v1/responses`
-- `POST /v1/responses/compact`
-- `POST /v1/embeddings`
-- `POST /v1/images/generations`
-- `POST /v1/images/edits`
-- `POST /v1/videos`
-- `GET /v1/videos/{task_id}`
+- `GET /models`
+- `POST /chat/completions`
+- `POST /completions`
+- `POST /responses`、`POST /responses/compact`
+- `POST /embeddings`
+- `POST /images/generations`、`POST /images/edits`
+- `POST /audio/transcriptions`、`/translations`、`/speech`
+- `POST /moderations`
+- `POST /videos`、`GET /videos/{task_id}`
 
-由此可见，兼容范围不仅包括聊天，还覆盖了：
-
-- Responses
-- Embeddings
-- 图片生成与编辑
-- 视频任务提交与查询
+由此可见，兼容范围不只是聊天，还覆盖补全、Responses、嵌入、图片、音频和视频。完整的接口清单（含 Claude Messages、Rerank、实时等）见 [API 概览](/docs/api-reference/overview)。
 
 ## API 兼容不等于客户端功能兼容
 
 彼源 AI 提供某条兼容接口，不代表每个客户端都提供了对应的配置入口。例如：
 
-- 仅支持 Chat Completions 的客户端不能直接使用 Responses-only 模型
-- 自定义聊天模型入口通常不会调用图片生成或图片编辑接口
-- 客户端可能按模型名称切换服务商、附加参数，或在请求发出前按账号套餐拦截模型
-- 客户端中“配置已保存”不代表它已经向正确端点发送并完成请求
+- 仅支持 Chat Completions 的客户端，用不了 Responses 专属的模型
+- 自定义聊天入口通常不会去调用图片或音频接口
+- 客户端可能按模型名称切换服务商，或附加自己的默认参数
+- 客户端里「配置已保存」不代表它真的把请求发到了正确的端点
 
 因此，排查时应把两个问题分开验证：
 
@@ -94,12 +89,12 @@ Base URL 不是某个接口的完整请求地址。客户端或 SDK 会在它后
 - 可用模型名称不完全相同
 - 某些模型仅在指定分组内可见
 - 客户端可能附带自身默认参数
-- OpenAI 官方原生产品界面对第三方 endpoint 的支持程度不完全一致
+- OpenAI 官方出品的部分应用（如 ChatGPT 客户端）不支持填第三方服务地址，无法接入彼源 AI
 
 因此，更准确的理解方式是：
 
-- 对 SDK 与兼容客户端而言，彼源 AI 通常具有较好的接入兼容性
-- 对 OpenAI 官方原生产品形态，应结合实际支持情况谨慎评估
+- 支持自定义 Base URL 的工具（本站接入指南里的都算）才能接入彼源 AI，OpenAI 官方 SDK 也在此列
+- 不确定某个工具能不能接入时，看它的设置里有没有「自定义 API 地址 / Base URL」一栏；有就能填彼源 AI 的地址，没有（如 ChatGPT 客户端）就接不了
 
 ## 推荐验证方式
 

@@ -6,9 +6,9 @@ sidebar_position: 4
 
 # TRAE IDE 配置
 
-本页说明如何在 TRAE IDE 中逐个添加彼源 AI 文本模型，以及如何确认请求确实经过彼源 AI。模型是否适合 TRAE、目前验证到哪一层，请同时查看 [TRAE IDE 模型覆盖](/docs/integrations/trae-model-coverage)。
+本页说明如何在 TRAE IDE 中逐个添加彼源 AI 文本模型，以及如何确认请求确实经过彼源 AI。
 
-> 本页界面与请求行为基于 Windows 11、TRAE IDE 3.5.73 的实测。TRAE 账号登录和彼源 AI API 令牌是两套凭据：登录 TRAE 后，仍需填写彼源 AI 令牌。
+> TRAE 账号登录和彼源 AI API 令牌是两套凭据：登录 TRAE 后，仍需填写彼源 AI 令牌。
 
 ## 前置条件
 
@@ -17,15 +17,15 @@ sidebar_position: 4
 | 项目 | 说明 |
 | --- | --- |
 | TRAE IDE | 已安装、登录并可正常打开 Settings |
-| 彼源 AI 令牌 | 建议在“令牌管理”中创建 TRAE 专用令牌 |
-| 模型 ID | 以控制台或 `GET /v1/models` 返回的完整 ID 为准 |
-| API 格式 | 文本模型优先使用 OpenAI Chat Completions；需要 Messages 时再使用 Anthropic Messages |
+| 彼源 AI 令牌 | `sk-` 开头，建议在控制台[令牌管理](/docs/platform/token-management)中创建 TRAE 专用令牌 |
+| 模型 ID | 从[模型广场](https://biyuan.ai/models)复制；令牌设置了模型限制时，以 `GET /v1/models` 返回为准 |
+| API 格式 | Claude 系列模型选 Anthropic Messages 格式；其他文本模型选 OpenAI Chat Completions |
 
 不要把真实令牌放入截图、项目文件、公开文档或问题反馈中。
 
 ## 推荐配置
 
-TRAE 的“完整 URL”开关会改变地址含义。下面两种写法二选一，不要混用。
+TRAE 的「完整 URL」开关会改变地址含义。下面两种写法二选一，不要混用。
 
 ### OpenAI Chat Completions
 
@@ -43,7 +43,7 @@ TRAE 的“完整 URL”开关会改变地址含义。下面两种写法二选�
 
 :::warning 常见错误
 
-开启“完整 URL”后只填写 `https://api.biyuan.ai/v1`，TRAE 会直接 `POST /v1`，不会自动补上聊天路径。彼源 AI 对该路径返回 404（`Invalid URL`），模型调用不会成功；但 TRAE 侧配置仍可能显示保存成功，应以实际请求结果为准。
+开启「完整 URL」后只填写 `https://api.biyuan.ai/v1`，TRAE 会直接 `POST /v1`，不会自动补上聊天路径。彼源 AI 对该路径返回 404（`Invalid URL`），模型调用不会成功；但 TRAE 侧配置仍可能显示保存成功，应以实际请求结果为准。
 
 :::
 
@@ -73,8 +73,8 @@ Settings -> Models -> Add Model -> Custom Config
 | API 格式 | `OpenAI Chat Completions` |
 | 完整 URL | 关闭 |
 | 自定义请求地址 | `https://api.biyuan.ai/v1` |
-| 模型 ID | 控制台显示的完整模型 ID，例如 `gpt-5.6-terra` |
-| API 密钥 | 彼源 AI 专用令牌 |
+| 模型 ID | 从[模型广场](https://biyuan.ai/models)复制的完整模型 ID，例如 `gpt-5.6-terra` |
+| API 密钥 | 彼源 AI 专用令牌（`sk-` 开头，在控制台[令牌管理](/docs/platform/token-management)创建） |
 
 ### 3. 选择 Model Series
 
@@ -83,14 +83,14 @@ Settings -> Models -> Add Model -> Custom Config
 | 模型族 | 建议起点 |
 | --- | --- |
 | GPT-5 系列 | `GPT-5 series` |
-| Gemini 3 系列 | `Gemini-3 series`，当前仍需按模型复测 |
+| Gemini 3 系列 | 先选 `Gemini-3 series`；如果对话报错，删除后改用 `Default` 重新添加 |
 | Claude、Grok 或无法确定 | `Default` |
 
-Model Series 在模型创建后不可编辑。如需更换，应删除该条配置后重新添加。不要只根据模型名推断最终兼容性，具体结论以[模型覆盖页](/docs/integrations/trae-model-coverage)为准。
+Model Series 在模型创建后不可编辑。如需更换，应删除该条配置后重新添加。
 
-### 4. 正确理解“多模态”
+### 4. 正确理解「多模态」
 
-添加自定义模型时，配置面板中的“多模态”开关表示聊天模型可以接收图片等输入。它不表示“一次添加多个模型”，也不会让 TRAE 改为调用图片生成接口。
+添加自定义模型时，配置面板中的「多模态」开关表示聊天模型可以接收图片等输入。它不表示「一次添加多个模型」，也不会让 TRAE 改为调用图片生成接口。
 
 `gpt-image-2` 等图片生成模型需要调用 `/v1/images/generations`，不能通过 TRAE 的自定义聊天模型入口生成图片。
 
@@ -108,22 +108,22 @@ TRAE 可以同时保存并启用多个自定义模型，但目前需要逐个添
 
 ## 必须做一次真实验证
 
-点击 `Add Model` 只保存配置，TRAE 3.5.73 不会在保存时请求模型接口。建议按以下顺序验证：
+点击 `Add Model` 只是保存配置，TRAE 不会在保存时发起请求；请按下面步骤发一条消息验证：
 
 1. 在彼源 AI 控制台确认专用令牌可用，并确认目标模型对该令牌可见
 2. 在 TRAE 中关闭 `Auto Mode`，明确选择目标模型
 3. 发送最小提示词：`只回复 OK`
 4. 确认会话中出现模型回复，而不是仅显示任务完成或服务信息
-5. 在彼源 AI 控制台确认对应调用记录、模型 ID 和 request id
+5. 回到彼源 AI 控制台，打开「使用日志」，能看到刚才这条请求（模型、时间、消耗），说明接入成功
 6. 仅在需要 Agent 时，再单独验证工具调用和文件操作
 
-客户端返回成功但彼源 AI 没有调用记录，不能视为接入成功。
+客户端显示成功但「使用日志」里没有这条请求，不能视为接入成功。
 
 ## 常见问题
 
 ### 保存成功，但第一次对话失败
 
-保存动作不验证网络。请检查最终路径、模型 ID、令牌权限，并在彼源 AI 控制台确认是否收到请求。
+保存动作不验证网络。请检查最终路径、模型 ID、令牌权限，并在彼源 AI 控制台「使用日志」中确认是否收到请求。
 
 ### 开启完整 URL 后没有模型回复
 
@@ -157,8 +157,7 @@ https://api.biyuan.ai/v1/chat/completions
 
 ## 继续阅读
 
-- [TRAE IDE 模型覆盖](/docs/integrations/trae-model-coverage)
 - [Cursor](/docs/integrations/cursor)
 - [OpenAI 兼容说明](/docs/api-reference/openai-compatibility)
 - [令牌管理](/docs/platform/token-management)
-- [HTTP 状态码与客户端排查](/docs/faq/http-status-codes)
+- [错误与状态码](/docs/platform/errors-and-retries)

@@ -6,112 +6,64 @@ sidebar_position: 1
 
 # 通用问题
 
-本页汇总最常见的基础认知与上手类问题。  
-如需排查错误、计费或安全问题，建议直接进入对应 FAQ 页面。
+这里汇总最常见的上手问题。排查报错、计费或安全问题，请到对应的平台页或安全 FAQ。
 
 ## 彼源 AI 是什么
 
-彼源 AI 是一个统一制式的 AI 网关与工作台。  
-它将多上游模型、分组策略、令牌管理、额度控制与审计能力集中在同一层，并尽量对外保持 OpenAI 兼容调用方式。
+一个统一的 AI 网关：用一套 OpenAI 兼容接口接入多家上游（彼源 AI 背后实际提供模型的服务商）的模型，并集中管理令牌、分组、额度和日志。完整介绍见[产品介绍](/docs/intro)。
 
-可以从以下三个角色理解彼源 AI：
+## 非程序员能用吗
 
-- 对开发者而言，彼源 AI 是统一 API 入口
-- 对管理员而言，彼源 AI 是统一模型、令牌与额度管理层
-- 对客户端而言，彼源 AI 是更易替换与治理的网关入口
+能。只要客户端支持 OpenAI 兼容接口，不写代码也能用。最省事的方式是先在控制台的[操练场](/docs/getting-started/playground)里试，或用[一键打开聊天应用](/docs/getting-started/how-to-chat)把令牌带进 Cherry Studio、Lobe Chat 等客户端。
 
-## 彼源 AI 适合谁用
+## 手机上能用吗
 
-彼源 AI 主要面向以下三类使用者：
-
-- 需要以统一接口接入多个模型的开发者
-- 需要控制团队成本、权限与日志的管理员
-- 需要将 Cursor、Cherry Studio、Lobe Chat、Open WebUI 等客户端统一接入一处的团队
-
-## 为什么要使用分组
-
-可用模型范围、价格、稳定性目标与额度策略通常不应对所有用户完全一致。
-
-分组的主要价值包括：
-
-- 将测试流量与生产流量分离
-- 将低成本场景与高稳定场景分离
-- 将不同团队与不同用途分离
-
-缺少分组后，权限治理、成本控制与日志审计通常会迅速变得复杂。
+可以。用移动端聊天客户端接入：BotGem 支持手机、平板和桌面端，OpenCat 支持 iOS / iPad，见[一键打开聊天应用](/docs/getting-started/how-to-chat)。
 
 ## API 和网页工作台有什么区别
 
-API 与网页工作台并非替代关系，而是承担不同职责：
+两者分工不同，不是替代关系：
 
-- API：面向程序、脚本、SDK 与第三方客户端
-- 网页工作台：面向令牌、分组、额度、渠道与日志管理
+- **API**：面向程序、脚本、SDK 和第三方客户端，是你「用」彼源 AI 的方式。
+- **网页工作台（控制台）**：面向令牌、分组、额度和日志，是你「管」彼源 AI 的地方。
 
-可以概括为：
+## 应该先接客户端，还是先接 API
 
-- 使用彼源 AI 时，主要依赖 API
-- 管理彼源 AI 时，主要依赖网页工作台
+- 想尽快开始用：先接客户端更直接。
+- 想做服务集成、自动化或团队部署：先跑通最小 API 请求，再接客户端。
 
-## 第一次应该先看哪几页
+推荐顺序：先发一个最小 API 请求 → 再接客户端 → 最后建立团队级的多令牌规则。
 
-首次接入建议采用以下阅读顺序：
+## 第一次先看哪几页
 
 1. [快速开始](/docs/getting-started/quickstart)
 2. [API 快速开始](/docs/getting-started/api-quickstart)
 3. [模型分组](/docs/platform/model-groups)
 4. [令牌管理](/docs/platform/token-management)
 
-如目标是优先接入客户端，可直接阅读：
+只想接客户端，可以直接看 [Cursor](/docs/integrations/cursor)、[Cherry Studio](/docs/integrations/cherry-studio)、[Lobe Chat](/docs/integrations/lobe-chat)、[Open WebUI](/docs/integrations/open-webui)。
 
-- [Cursor](/docs/integrations/cursor)
-- [Cherry Studio](/docs/integrations/cherry-studio)
-- [Lobe Chat](/docs/integrations/lobe-chat)
-- [Open WebUI](/docs/integrations/open-webui)
+## 为什么要给每个用途单独发令牌
 
-## 彼源 AI 是否只适合程序员
+因为令牌混用后，很难说清是谁在花钱、谁在报错。按客户端或用途拆分令牌后：
 
-不是。  
-虽然彼源 AI 本质上是 API 网关，但只要客户端支持 OpenAI 兼容接口，非程序员也可以通过桌面或 Web 客户端使用。
+- 哪个客户端在消耗额度，一目了然
+- 出问题能快速定位到具体令牌
+- 每个令牌能单独限制模型、额度和来源
 
-对于非开发者，建议优先从客户端接入页面开始，而非直接阅读 API 参考。
+## 为什么建议先用 `GET /v1/models` 验证
 
-## 为什么文档一直强调“单独发令牌”
+它最轻量，能一步分清问题出在哪。这是一条查询请求，把 [API 快速开始](/docs/getting-started/api-quickstart)里的 curl 示例地址换成 `/v1/models` 即可执行；不写代码的话，等价做法是到控制台[操练场](/docs/getting-started/playground)发一句话验证，或在客户端里刷新模型列表。
 
-因为这是最直接且最有效的治理方式之一。
-
-令牌混用于过多场景后，通常很难判断：
-
-- 哪个客户端在消耗额度
-- 哪个团队正在使用高成本模型
-- 哪个工具正在持续报错
-
-在令牌按用途拆分后，排查与审计成本会显著降低。
-
-## 为什么文档建议先用 `GET /models` 验证
-
-因为这是最轻量、也最适合快速分层定位问题的验证方式之一。  
-如 `GET /models` 无法通过，通常无需优先怀疑复杂客户端行为。
-
-该接口至少可以验证：
+如果 `GET /v1/models` 都过不了，就先别怀疑复杂的客户端设置。它至少能验证：
 
 - 域名是否可达
 - 令牌是否有效
 - Base URL 是否正确
-- 当前令牌大致可以看到哪些模型
-
-## 应该先接客户端，还是先接 API
-
-如目标是尽快开始使用，客户端接入通常更直接。  
-如目标是服务集成、自动化或团队级部署，建议优先完成 API 验证。
-
-推荐顺序如下：
-
-1. 先完成最小 API 请求
-2. 再接入客户端
-3. 最后建立团队级规则与多分组治理
+- 当前令牌能看到哪些模型
 
 ## 继续阅读
 
-- 想继续理解分组与策略：前往[模型分组](/docs/platform/model-groups)
-- 想管理令牌：前往[令牌管理](/docs/platform/token-management)
-- 想开始接入客户端：前往[Cursor](/docs/integrations/cursor)
+- [模型分组](/docs/platform/model-groups)：分组如何影响模型与价格
+- [令牌管理](/docs/platform/token-management)：创建和轮换令牌
+- [安全与隐私](/docs/faq/security-and-privacy)：令牌安全与日志范围

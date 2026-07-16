@@ -1,41 +1,26 @@
 ---
-title: "OpenAI 兼容视频生成"
-description: "使用 /v1/videos 提交视频任务，并通过标准路径查询状态与获取结果"
+title: "视频生成"
+description: "提交视频生成任务，轮询状态，并在完成后取回视频"
 sidebar_position: 1
 ---
 
-# OpenAI 兼容视频生成
+# 视频生成
 
-彼源 AI 当前提供 OpenAI 风格的视频任务接口，用于提交视频生成任务、查询执行状态并在任务完成后获取视频内容。本文用于说明该接口的使用场景、最小请求与常见问题。
+这一页帮你提交一个视频生成任务，查询进度，并在完成后取回视频。
 
-## 可用路径
+视频是异步任务：先提交拿到任务 ID，再轮询查状态，等到 `completed` 后取结果。它不会像聊天那样一次返回完整内容。
 
-当前仓库已明确暴露以下路径：
+模型 ID 从[模型广场](https://biyuan.ai/models)的「视频」分类复制，填进下面请求的 `model` 字段；想确认当前令牌实际可用的模型，调用 `GET /v1/models`（令牌设置了模型限制时，以这个返回为准）。
 
-- `POST /v1/videos`
-- `GET /v1/videos/{task_id}`
-- `GET /v1/videos/{task_id}/content`
+本页三步示例走 OpenAI 兼容路径 `/v1/videos`：`POST /v1/videos` 提交任务，`GET /v1/videos/{task_id}` 查询状态，完成后从内容端点下载视频。
 
-## 适用场景
+:::info 原生路径附注
+彼源 AI 另有原生路径：提交用 `POST /v1/video/generations`，查询状态用 `GET /v1/video/generations/{task_id}`。它的提交与查询字段和 `/v1/videos` 略有不同，结果地址以其状态查询接口的返回内容为准。没有特殊需要，按本页的 `/v1/videos` 示例走即可。
+:::
 
-该路径通常适用于以下场景：
+## 第一步：提交任务
 
-- 后端服务按 OpenAI 风格封装视频调用
-- 需要统一使用 `/v1` 路径体系
-- 需要将任务提交、状态轮询与内容下载分离处理
-
-## 工作方式说明
-
-该接口采用任务制流程，而非同步返回完整视频内容。典型流程如下：
-
-1. 提交视频生成任务
-2. 获取任务 `id`
-3. 轮询查询状态
-4. 任务完成后获取视频内容
-
-## 最小请求
-
-`/v1/videos` 当前使用 `multipart/form-data` 作为请求体格式。
+把 `<YOUR_TOKEN>` 换成你的令牌（`sk-` 开头，在控制台[令牌管理](/docs/platform/token-management)创建）。`/v1/videos` 用 multipart 表单提交：
 
 ```bash
 curl https://api.biyuan.ai/v1/videos \
@@ -45,15 +30,9 @@ curl https://api.biyuan.ai/v1/videos \
   -F "seconds=8"
 ```
 
-如需使用参考图，可增加：
+要用参考图，再加一行 `-F "input_reference=@/absolute/path/to/reference.png"`。
 
-```bash
--F "input_reference=@/absolute/path/to/reference.png"
-```
-
-## 返回结果说明
-
-任务创建成功后，通常会返回如下结构：
+提交成功会先返回任务信息，把 `id`（或 `task_id`）和 `status` 存下来：
 
 ```json
 {
@@ -62,70 +41,81 @@ curl https://api.biyuan.ai/v1/videos \
   "model": "sora-2",
   "status": "queued",
   "progress": 0,
-  "created_at": 1764347090922,
   "seconds": "8"
 }
 ```
 
-建议优先保存以下字段：
+首次验证用短提示词、单一动作、较短 `seconds`，最容易看出链路是否正常；等纯文本任务跑通了，再加参考图这类参数。
 
-- `id`
-- `status`
+## 第二步：轮询状态
 
-## 参数说明
+拿提交返回的 ID 查询：
 
-### `model`
+```bash
+curl https://api.biyuan.ai/v1/videos/<TASK_ID> \
+  -H "Authorization: Bearer <YOUR_TOKEN>"
+```
 
-用于指定视频模型。建议在调用前确认当前分组开放的模型范围。
+返回里的 `status` 有四种：
 
-### `prompt`
+| 状态 | 含义 | 该做什么 |
+| --- | --- | --- |
+| `queued` | 已接收，排队中 | 继续等 |
+| `in_progress` | 正在生成 | 继续等 |
+| `completed` | 已完成 | 取结果（见下一步） |
+| `failed` | 失败 | 先分清是参数、权限还是上游问题，别原样重提 |
 
-首次验证建议使用较短、动作单一的提示词，以便快速判断链路是否正常。
+轮询别太频繁：提交后先等 3 到 5 秒，之后每 5 到 10 秒查一次，并设一个总超时。
 
-### `seconds`
+## 第三步：取回视频
 
-用于指定视频时长。首次验证建议使用较短时长。
+OpenAI 兼容路径在 `completed` 后从内容端点下载：
 
-### `input_reference`
+```bash
+curl -L https://api.biyuan.ai/v1/videos/<TASK_ID>/content \
+  -H "Authorization: Bearer <YOUR_TOKEN>" \
+  -o result.mp4
+```
 
-用于提供参考图像。该字段为可选项，建议在纯文本视频任务验证完成后再引入。
+任务没到 `completed` 就请求内容，通常会返回 404 或「文件不存在」，等状态到了再取。
 
-## 与 Kling 路径的区别
+## Kling（可灵）原生接口
 
-`/v1/videos` 更适合需要维持 OpenAI 风格调用结构的场景。若目标是直接使用 Kling 风格接口，可参考：
+想直接用可灵风格接口，彼源 AI 也提供原生路径。文生视频和图生视频分开提交，各有对应的状态查询：
 
-- [Kling 文生视频](/docs/models/kling-text-to-video)
-- [Kling 图生视频](/docs/models/kling-image-to-video)
+| 能力 | 提交任务 | 查询状态 |
+| --- | --- | --- |
+| 文生视频 | `POST /kling/v1/videos/text2video` | `GET /kling/v1/videos/text2video/{task_id}` |
+| 图生视频 | `POST /kling/v1/videos/image2video` | `GET /kling/v1/videos/image2video/{task_id}` |
 
-## 常见问题
+在[模型广场](https://biyuan.ai/models)复制可灵的模型名称（Model ID）填进 `model`。文生视频示例：
 
-### 将任务接口误当作同步下载接口
+```bash
+curl https://api.biyuan.ai/kling/v1/videos/text2video \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <YOUR_TOKEN>" \
+  -d '{
+    "model": "kling-v1",
+    "prompt": "宇航员站起身向前走，尘土轻轻扬起，镜头缓慢推进",
+    "duration": 5,
+    "width": 1280,
+    "height": 720,
+    "fps": 30
+  }'
+```
 
-该接口首先返回任务状态，而不是完整视频文件。
+图生视频改用 `image2video` 路径，并加一个 `image` 字段，值可以是图片 URL 或 base64 编码图片，首次建议用稳定的公网图片地址。
 
-### 未填写 `seconds`
+提交返回 `task_id` 和 `status`；用上表的状态路径查询，完成后从返回里的 `url` 取视频。提交和查询要用同一条路径（`text2video` 或 `image2video`），别混用。
 
-缺少时长字段是视频请求失败的常见原因之一。
+## 排错
 
-### 聊天模型可用，但视频模型不可用
-
-聊天能力可用并不表示视频能力已开放。应优先检查当前分组和模型权限。
-
-### 首次验证即使用参考图
-
-参考图会增加请求复杂度。建议先以纯文本任务完成首轮验证。
-
-## 使用建议
-
-建议按以下顺序验证视频链路：
-
-1. 提交纯文本短视频任务
-2. 保存返回的任务 `id`
-3. 查询一次任务状态
-4. 在任务完成后获取视频内容
+- 聊天能用、视频不能用：多半是当前分组或令牌没开放视频模型，先在[模型广场](https://biyuan.ai/models)确认模型。
+- 混淆任务 ID：`/v1/videos` 返回 `id`，Kling 返回 `task_id`，查询时用本次提交返回的那个。
+- 失败后别原样重提：如果是参数或权限问题，原样重提还是会失败。
 
 ## 继续阅读
 
-- [视频任务状态查询](/docs/models/video-task-status)
-- [Kling 文生视频](/docs/models/kling-text-to-video)
-- [HTTP 状态码总览](/docs/faq/http-status-codes)
+- [聊天](/docs/models/chat)
+- [模型分组](/docs/platform/model-groups)
+- [错误与状态码](/docs/platform/errors-and-retries)
