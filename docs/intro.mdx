@@ -1,50 +1,45 @@
 ---
-title: "彼源 AI 枢纽"
-description: "彼源 AI（API 网关与 AI 工作台）的产品介绍与接入入口"
+title: "彼源 AI 是什么"
+description: "彼源 AI 是一个 OpenAI 兼容的 AI 网关：一个密钥调用主流大模型，统一计费与管理。"
 sidebar_position: 1
 ---
 
-# 彼源 AI 枢纽
+# 彼源 AI 是什么
 
-专线接入主流模型，无需费时费力单独配置。  
-彼源 AI 的目标很直接：**更快接入，更稳调用，更低迁移门槛。**
+彼源 AI 是一个统一的 AI 网关：**用一个 API 密钥，调用主流大模型**（API 就是程序之间互相调用的接口，密钥相当于你的通行证）——GPT、Claude、Gemini、Grok、豆包等，聊天、写代码、看图、画图、做视频、转写音频都在同一个入口完成。
 
-## 🧭 彼源 AI 是什么
+无需分别申请各家账号，无需自己搭代理。已有的 OpenAI 兼容代码或客户端，通常只改**服务地址（Base URL）**和**密钥（API Key）**就能接上。
 
-- 彼源 AI 是一个统一制式的 AI 网关与工作台：专线接入主流模型，统一令牌、统一计费、统一管理。
-- “彼源”意为“彼端之源”——最好的模型在彼岸，我们把源头直接接到你眼前。
-- 彼源 AI 致力于**模型同权**。最好的模型不该只属于少数人，我们希望大家都能用上最新、最好、最有生产力的 LLM。
+## 你能用它做什么
 
-## ✨ 为什么选择彼源 AI
+- 🌏 一个密钥，调用全球主流模型，可用模型见[模型广场](https://biyuan.ai/models)
+- 🔌 OpenAI 兼容接口，Cursor、Claude Code、Cherry Studio 等客户端直接接入
+- 💬 不想写代码？在网页上直接聊天，或一键把令牌带进常用聊天应用
+- 📊 用量集中查看：「数据看板」看消耗趋势，「使用日志」看每一条请求；用**令牌（Token）**隔离不同用途，用**分组（Group）**选择计费计划
 
-- 🌏 不需要翻山越岭，答案就在眼前
-- 🔐 安全、可靠，不用担心封号，不需要 KYC
-- 🚀 彼源 AI，覆盖全球
+## 适合谁
 
-## 🚀 你会得到
+- 想用一套接口接入多个模型的开发者
+- 想把 Cursor、TRAE、Cherry Studio、Lobe Chat 等工具统一接到一处的人
+- 想管理团队令牌、额度和使用日志的管理员
+- 只想在网页上直接用最新模型、不写代码的人
 
-- 无需申请，直接调用最新的 LLM
-- 仅需一个 API Key，即可调用全部 LLM
-- 团队、环境、客户端流量按分组和令牌隔离
-- 成本、调用、消耗与审计集中查看
+## 基本信息
 
-## 🎯 适合谁
+| 项目 | 值 |
+| --- | --- |
+| 官网 / 控制台 | [https://biyuan.ai](https://biyuan.ai)（右上角「登录 / 注册」进入控制台） |
+| 服务地址（Base URL） | `https://api.biyuan.ai/v1`；部分客户端会自行拼接 /v1（如 Cherry Studio、NextChat、Claude Code），应填 `https://api.biyuan.ai`，见 [OpenAI 兼容说明](/docs/api-reference/openai-compatibility) |
+| 鉴权方式 | Bearer 令牌，密钥以 `sk-` 开头 |
+| 接口风格 | OpenAI 兼容 |
+| 支持能力 | 聊天、文本补全、图片生成与编辑、视频生成、音频转写与语音、嵌入向量等 |
 
-- 想快速接入多个模型的开发者
-- 需要管理分组、令牌和额度的团队管理员
-- 想把 Cursor、Cherry Studio、Lobe Chat、Claude Code 等工具统一接到一处的人
+> 模型、价格会经常更新。需要最新清单和价格时，请查看[模型广场](https://biyuan.ai/models)，不要以文档中的示例为准。
 
-## 📌 基本信息
+## 从这里开始
 
-- 控制台地址：`https://biyuan.ai`
-- API 基础地址：`https://api.biyuan.ai/v1`
-- 默认接入方式：OpenAI 兼容接口
-- 令牌形式：Bearer Token
-- 能力范围：聊天、图片，以及控制台管理接口
-
-## 👉 从这里开始
-
-- 想先跑通请求：看[快速开始](/docs/getting-started/quickstart)
-- 想接 API：看[API 快速开始](/docs/getting-started/api-quickstart)
-- 想管理 API Key：看[令牌管理](/docs/platform/token-management)
-- 想接客户端：看[Claude Code](/docs/integrations/claude-code)或对应客户端页面
+- **第一次使用** → [快速开始](/docs/getting-started/quickstart)：登录、创建令牌、跑通第一次调用
+- **只用 API** → [API 快速开始](/docs/getting-started/api-quickstart)
+- **不想写代码** → [操练场](/docs/getting-started/playground) 或 [一键打开聊天应用](/docs/getting-started/how-to-chat)
+- **接入开发工具** → [Cursor](/docs/integrations/cursor)、[Claude Code](/docs/integrations/claude-code)、[TRAE IDE](/docs/integrations/trae)
+- **管理令牌与费用** → [令牌管理](/docs/platform/token-management)、[额度与计费](/docs/platform/quotas-and-billing)

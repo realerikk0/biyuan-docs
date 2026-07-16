@@ -1,0 +1,54 @@
+# 彼源 AI 文档
+
+> 彼源 AI（Biyuan AI）是一个 AI 模型 API 平台，兼容 OpenAI 接口格式。API 基址为 https://api.biyuan.ai/v1（会自行拼接 /v1 的客户端如 Cherry Studio、NextChat、Claude Code 应填 https://api.biyuan.ai），密钥（令牌）以 sk- 开头，通过 `Authorization: Bearer <令牌>` 传递。计费为预付费额度（人民币）。模型与价格是动态数据，以模型广场 https://biyuan.ai/models 为准，文档不硬编码。
+
+## 快速开始
+
+- [产品介绍](https://doc.biyuan.ai/docs/intro)：平台概览、基址与密钥等基本信息
+- [快速开始](https://doc.biyuan.ai/docs/getting-started/quickstart)：注册 → 创建令牌 → 选模型 → 第一次请求
+- [API 快速开始](https://doc.biyuan.ai/docs/getting-started/api-quickstart)：把现有 OpenAI 兼容代码接入彼源 AI
+- [核心概念](https://doc.biyuan.ai/docs/getting-started/core-concepts)：令牌、模型、分组、额度
+- [1M Token 是多少](https://doc.biyuan.ai/docs/getting-started/one-million-tokens)：token 计量单位说明
+- [操练场](https://doc.biyuan.ai/docs/getting-started/playground)：在控制台网页里直接试模型（无代码）
+- [一键打开聊天应用](https://doc.biyuan.ai/docs/getting-started/how-to-chat)：从令牌列表一键打开聊天客户端（无代码）
+
+## 接入第三方工具
+
+- [Claude Code](https://doc.biyuan.ai/docs/integrations/claude-code)
+- [Cursor](https://doc.biyuan.ai/docs/integrations/cursor)
+- [TRAE IDE](https://doc.biyuan.ai/docs/integrations/trae)
+- [OpenAI Codex](https://doc.biyuan.ai/docs/integrations/openai-codex)
+- [OpenCode](https://doc.biyuan.ai/docs/integrations/opencode)
+- [Cherry Studio](https://doc.biyuan.ai/docs/integrations/cherry-studio)
+- [Lobe Chat](https://doc.biyuan.ai/docs/integrations/lobe-chat)
+- [Open WebUI](https://doc.biyuan.ai/docs/integrations/open-webui)
+- [NextChat](https://doc.biyuan.ai/docs/integrations/nextchat)
+
+## 模型能力
+
+- [聊天与文本](https://doc.biyuan.ai/docs/models/chat)
+- [Completions（旧版补全）](https://doc.biyuan.ai/docs/models/completions)
+- [图片模型](https://doc.biyuan.ai/docs/models/images)
+- [文生图](https://doc.biyuan.ai/docs/models/image-generation)
+- [图片编辑](https://doc.biyuan.ai/docs/models/image-editing)
+- [视频生成](https://doc.biyuan.ai/docs/models/video-generation)
+- [嵌入向量](https://doc.biyuan.ai/docs/models/embeddings)
+- [音频与实时](https://doc.biyuan.ai/docs/models/audio-and-realtime)
+
+## 令牌、计费与排错
+
+- [令牌管理](https://doc.biyuan.ai/docs/platform/token-management)：创建（控制台 → 令牌管理 → 添加令牌）、限额、模型限制、IP 白名单
+- [额度与计费](https://doc.biyuan.ai/docs/platform/quotas-and-billing)：预付费额度、充值（钱包管理）、按量/按次
+- [模型分组](https://doc.biyuan.ai/docs/platform/model-groups)：default（默认计划）/ standard（标准计划）/ pro（用户分组）
+- [错误与状态码](https://doc.biyuan.ai/docs/platform/errors-and-retries)：401/403/404/429/5xx 含义与处理（额度用尽是 403）
+
+## API 参考
+
+- [API 概览](https://doc.biyuan.ai/docs/api-reference/overview)：端点目录
+- [鉴权方式](https://doc.biyuan.ai/docs/api-reference/authentication)：Bearer 令牌用法
+- [OpenAI 兼容说明](https://doc.biyuan.ai/docs/api-reference/openai-compatibility)：Base URL 与端点差异
+
+## 常见问题
+
+- [通用问题](https://doc.biyuan.ai/docs/faq/general)
+- [安全与隐私](https://doc.biyuan.ai/docs/faq/security-and-privacy)

@@ -1,142 +1,50 @@
 ---
-title: "编辑图片"
+title: "图片编辑"
 description: "用 /v1/images/edits 做最小可用的图片修改请求"
 sidebar_position: 2
 ---
 
-# 编辑图片
+# 图片编辑
 
-这一页解决的是：
+有一张参考图，想让彼源 AI 按描述改它——这一页帮你发出这个请求。
 
-**我已经有一张参考图了，想让彼源 AI 按描述去修改它，应该怎么发请求。**
+彼源 AI 支持 `POST /v1/images/edits`，完整端点是 `https://api.biyuan.ai/v1/images/edits`。图片编辑要用支持编辑的图片模型：先在[模型广场](https://biyuan.ai/models)的「图片」分类挑一个模型并复制它的名称（Model ID），替换下面的 `<IMAGE_EDIT_MODEL>`。想确认当前令牌实际可用的模型，调用 `GET /v1/models`（令牌设置了模型限制时，以这个返回为准）。
 
-当前项目里已经明确暴露了 `POST /v1/images/edits`，OpenAPI 示例使用的是 `qwen-image-edit-plus`。  
-如果你在当前分组里看不到这个模型，先不要继续改参数，先去确认分组和模型权限。
+## 发一条请求
 
-## 什么时候先看这页
-
-- 你要做“给现有图片改风格 / 改背景 / 改主体”
-- 你在测试图像编辑能力
-- 你要验证参考图 URL 是否能被正常读取
-
-## 最小请求
+把 `<YOUR_TOKEN>` 换成你的令牌（`sk-` 开头，在控制台[令牌管理](/docs/platform/token-management)创建）。图片编辑用 multipart 表单同时上传参考图和修改说明：
 
 ```bash
 curl https://api.biyuan.ai/v1/images/edits \
-  -H "Content-Type: application/json" \
   -H "Authorization: Bearer <YOUR_TOKEN>" \
-  -d '{
-    "model": "qwen-image-edit-plus",
-    "input": {
-      "messages": [
-        {
-          "role": "user",
-          "content": [
-            {
-              "image": "https://example.com/source-image.jpg"
-            },
-            {
-              "text": "保留主体构图，把背景改成雨夜街头霓虹灯氛围，整体更有电影感"
-            }
-          ]
-        }
-      ]
-    },
-    "parameters": {
-      "n": 1,
-      "prompt_extend": true,
-      "watermark": false,
-      "negative_prompt": ""
-    }
-  }'
+  -F "model=<IMAGE_EDIT_MODEL>" \
+  -F "image=@source-image.png" \
+  -F "prompt=保留主体构图，把背景改成雨夜街头霓虹灯氛围，整体更有电影感" \
+  -F "n=1"
 ```
 
-## 你真正要检查的不是“有没有返回”，而是这 3 件事
+用 `curl -F` 时不用手动设 `Content-Type`，curl 会自动带上 multipart 请求头。
 
-- 平台能不能读到你的参考图
-- 模型是不是按你的修改指令在动，而不是重画一张不相干的图
-- 返回结果是不是稳定落在 `data[].url` 或 `data[].b64_json`
+## 看返回里的什么
 
-## 请求里最容易写错的地方
+- 平台读到了你的参考图（没有报文件错误）
+- 模型是按你的指令在改，而不是重画一张不相干的图
+- 结果落在 `data[].url` 或 `data[].b64_json`
 
-### `content` 里要同时放 `image` 和 `text`
+## 参数与写法
 
-这条接口不是单独传 `prompt`。  
-你需要把参考图和修改说明都放进同一条消息里。
+- `image`：第一次用体积适中、格式常见的 PNG 或 JPEG，先排除文件损坏、路径错误和极端分辨率。
+- `prompt`：写清要保留什么、改变什么。「帮我改好看点」这类太宽泛，结果不稳。
+- `n`：先用 `1`，别把「请求问题」和「多结果挑选」混在一起。
 
-最稳的顺序就是：
+一次只改 1 到 2 个重点（比如只换背景），比一口气换背景、换穿着、换构图更容易成功。
 
-1. 先放 `image`
-2. 再放 `text`
+## 排错
 
-### `image` 最好先用稳定的公网 URL
+如果文生图能用、图片编辑不能用，先查这个模型是否在当前分组开放，而不是先怀疑令牌。看起来像「模型失败」时，多半是本地路径错误、文件损坏或 multipart 结构不对。图片编辑模型不能填进 TRAE、Cursor 这类聊天入口，原因见[图片模型](/docs/models/images)。
 
-如果你一开始就用复杂的临时链接、过期签名或受限地址，排错会很痛苦。  
-先用稳定 URL 把链路跑通，再换成你的正式资源。
+## 继续阅读
 
-### `n`
-
-控制一次返回几张。  
-第一次调试建议先用 `1`，不然你会把“请求问题”和“多结果选择问题”混在一起。
-
-## 最适合先做的 3 类编辑
-
-### 风格替换
-
-例如把原图改成：
-
-- 电影感
-- 水彩风
-- 3D 渲染
-- 二次元海报
-
-### 背景替换
-
-例如：
-
-- 室内改室外
-- 白底改场景化背景
-- 日景改夜景
-
-### 轻度主体增强
-
-例如：
-
-- 保留人物姿态
-- 提升服装细节
-- 加强光影
-
-## 最容易失败的 4 个原因
-
-### 1. 参考图地址本身不可访问
-
-这类问题看起来像模型失败，实际上常常是资源根本没读到。
-
-### 2. 修改指令太宽
-
-“帮我改得更好看”这类描述通常不够稳。  
-尽量把你要保留什么、改变什么写清楚。
-
-### 3. 同时要求改太多东西
-
-第一次验证链路时，只改 1 到 2 个重点就够了。  
-不要一口气要求换背景、换穿着、换构图、换光线。
-
-### 4. 当前分组没开编辑模型
-
-如果文生图可用、编辑图不可用，先查的不是 token 本身，而是这个模型是否在当前分组开放。
-
-## 推荐动作
-
-最稳的走法是：
-
-1. 先拿一张稳定可访问的参考图
-2. 只写一句很明确的修改要求
-3. 先请求 `n = 1`
-4. 成功后再逐步增加复杂度
-
-## 下一步
-
-- 还没跑通过第一张图：看[文生图](/docs/models/image-generation)
-- 想查权限和分组：看[分组详细表格](/docs/platform/group-table)
-- 想看兼容说明：看[OpenAI 兼容说明](/docs/api-reference/openai-compatibility)
+- [文生图](/docs/models/image-generation)
+- [模型分组](/docs/platform/model-groups)
+- [错误与状态码](/docs/platform/errors-and-retries)

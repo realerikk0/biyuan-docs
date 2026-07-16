@@ -1,45 +1,72 @@
 ---
 title: "API 快速开始"
-description: "通过 OpenAI 兼容方式完成彼源 AI API 的首次接入"
+description: "用 OpenAI 兼容接口，把彼源 AI 接进你的代码或 SDK。"
 sidebar_position: 3
 ---
 
 # API 快速开始
 
-彼源 AI 优先提供 OpenAI 兼容接口，便于在尽量少改动现有代码和客户端配置的前提下完成接入。本文用于完成首次连通性验证，并建立最基本的调用链路。
+这页帮你把彼源 AI 接进**代码或 SDK**（SDK 指各语言封装好的调用工具包）。如果还没有令牌，先看[快速开始](/docs/getting-started/quickstart)拿到一个 `sk-` 开头的密钥。
 
-## 接入信息
+## 两条接入信息
 
-### Base URL
+| 项目 | 值 |
+| --- | --- |
+| 服务地址（Base URL） | `https://api.biyuan.ai/v1` |
+| 鉴权请求头 | `Authorization: Bearer <YOUR_TOKEN>` |
 
-`https://api.biyuan.ai/v1`
+把 `<YOUR_TOKEN>` 换成你的令牌（`sk-` 开头，在控制台[令牌管理](/docs/platform/token-management)创建）。
 
-### 鉴权方式
+彼源 AI 是 OpenAI 兼容接口。从 OpenAI 迁移时，通常**只改三处**：Base URL、API Key、模型名（`model`）。
 
-所有公共接口均使用 Bearer Token：
+## 从 OpenAI SDK 接入
 
-```http
-Authorization: Bearer <YOUR_TOKEN>
+只要把 `base_url` 指向彼源 AI、把 key 换成你的令牌即可。
+
+<b>Python(openai 库)</b>
+
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    api_key="<YOUR_TOKEN>",
+    base_url="https://api.biyuan.ai/v1",
+)
+
+resp = client.chat.completions.create(
+    model="gpt-5.4",
+    messages=[{"role": "user", "content": "你好"}],
+)
+print(resp.choices[0].message.content)
 ```
 
-## 第一步：获取模型列表
+<b>Node.js(openai 库)</b>
 
-建议首先执行模型列表查询，以确认令牌、网络和接口地址均已生效。
+```javascript
+import OpenAI from "openai";
+
+const client = new OpenAI({
+  apiKey: "<YOUR_TOKEN>",
+  baseURL: "https://api.biyuan.ai/v1",
+});
+
+const resp = await client.chat.completions.create({
+  model: "gpt-5.4",
+  messages: [{ role: "user", content: "你好" }],
+});
+console.log(resp.choices[0].message.content);
+```
+
+## 用 curl 验证
+
+先查一遍可用模型，确认令牌和地址都对：
 
 ```bash
 curl https://api.biyuan.ai/v1/models \
   -H "Authorization: Bearer <YOUR_TOKEN>"
 ```
 
-该请求主要用于确认以下内容：
-
-- 令牌是否有效
-- 当前令牌可见的模型范围
-- 当前环境是否可以访问彼源 AI API
-
-## 第二步：发送最小聊天请求
-
-完成模型列表验证后，建议使用最小聊天请求确认主链路已建立。
+再发一条最小聊天请求：
 
 ```bash
 curl https://api.biyuan.ai/v1/chat/completions \
@@ -47,72 +74,31 @@ curl https://api.biyuan.ai/v1/chat/completions \
   -H "Authorization: Bearer <YOUR_TOKEN>" \
   -d '{
     "model": "gpt-5.4",
-    "messages": [
-      {"role": "user", "content": "请简要介绍彼源 AI。"}
-    ]
+    "messages": [{"role": "user", "content": "你好"}]
   }'
 ```
 
-## 请求要点
-
-### 模型名称
-
-`model` 字段必须填写当前分组和当前令牌实际可用的模型名称。模型是否可见通常取决于以下因素：
-
-- 当前分组策略
-- 当前令牌的模型限制
-- 后台是否启用了对应上游渠道
-
-### OpenAI 兼容接入范围
-
-对于大多数现有集成，迁移至彼源 AI 时通常只需调整以下三项：
-
-- Base URL
-- API Key
-- model
-
-### 请求头
-
-首次接入时，最常见的问题集中在请求头配置不完整。建议确认：
-
-- 已携带 `Authorization: Bearer <YOUR_TOKEN>`
-- 已携带 `Content-Type: application/json`
+返回里有 `choices` 就说明接通了。模型 ID 从[模型广场](https://biyuan.ai/models)复制；想确认当前令牌实际可用的模型，调用 `GET /v1/models`（令牌设置了模型限制时，以这个返回为准）。
 
 ## 建议接入顺序
 
-建议采用以下顺序完成接入：
+1. 先跑通 `GET /v1/models` 和一条非流式聊天请求。
+2. 再打开流式输出（`stream`，回答一边生成一边返回，不用等全部生成完）。
+3. 再加工具调用（`tools`）。
+4. 最后扩展图片、视频、音频等能力。
 
-1. 先执行 `GET /v1/models`
-2. 再执行 `POST /v1/chat/completions`
-3. 再接入 SDK、服务端或客户端
-4. 最后扩展流式输出、工具调用、图片或其他能力
+一次只加一样，出错时更容易定位。
 
-## 常见问题
+## 遇到问题
 
-### 401 未认证
+- `401` / `无效的令牌`：检查 `Authorization: Bearer sk-...`，重新复制完整令牌。
+- `404` / `Invalid URL`：SDK 和标准 OpenAI 客户端的 Base URL 要带 `/v1`，即 `https://api.biyuan.ai/v1`；会自行拼接 /v1 的客户端（如 Cherry Studio、NextChat、Claude Code）按各自接入页填不带 `/v1` 的地址。
+- `该令牌无权访问模型`：换一个模型 ID，或到「令牌管理」编辑该令牌放开模型（需开启高级模式）。
 
-通常与令牌失效、请求头缺失或使用了错误的令牌类型有关。
-
-### 400 参数错误
-
-建议优先检查：
-
-- `model` 是否正确
-- `messages` 是否为合法数组
-- JSON 结构是否完整
-
-### 404 或无法连通
-
-常见原因是接口地址未包含 `/v1` 前缀。应使用：
-
-- `https://api.biyuan.ai/v1`
-
-而非：
-
-- `https://api.biyuan.ai`
+完整错误对照见[错误与状态码](/docs/platform/errors-and-retries)。
 
 ## 继续阅读
 
-- [令牌管理](/docs/platform/token-management)
-- [开发工具](/docs/integrations/cursor)
-- [API 概览](/docs/api-reference/overview)
+- [OpenAI 兼容说明](/docs/api-reference/openai-compatibility)：Base URL 与完整端点的区别
+- [API 概览](/docs/api-reference/overview)：所有可用接口
+- [聊天与文本](/docs/models/chat)

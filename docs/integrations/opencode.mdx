@@ -12,7 +12,7 @@ OpenCode 是一款开源 AI 编码 Agent，支持终端界面、桌面应用和 
 
 - 希望在终端中使用 AI 编码 Agent 处理本地项目。
 - 希望通过彼源 AI 令牌接入 OpenAI 兼容模型。
-- 希望把 OpenCode 的调用记录、额度消耗和令牌权限统一纳入彼源 AI 控制台管理。
+- 希望在彼源 AI 控制台统一查看 OpenCode 的使用日志、额度消耗，并统一管理令牌权限。
 - 希望为 OpenCode 单独创建令牌，避免与生产服务或其他客户端共用同一密钥。
 
 ## 前置条件
@@ -23,8 +23,8 @@ OpenCode 是一款开源 AI 编码 Agent，支持终端界面、桌面应用和 
 | --- | --- |
 | OpenCode | 已安装并可运行 `opencode` 命令 |
 | API endpoint | `https://api.biyuan.ai/v1` |
-| 彼源 AI 令牌 | 在“令牌管理”中创建的 `sk-` 开头令牌 |
-| 模型名称 | 当前令牌可用的模型名称，以控制台显示为准 |
+| 彼源 AI 令牌 | 在控制台[令牌管理](/docs/platform/token-management)中创建的 `sk-` 开头令牌 |
+| 模型名称 | 从[模型广场](https://biyuan.ai/models)复制；令牌设置了模型限制时，以 `GET /v1/models` 返回为准 |
 
 > OpenCode 的 OpenAI-compatible provider 需要填写包含 `/v1` 的 API endpoint。接入彼源 AI 时请使用 `https://api.biyuan.ai/v1`。
 
@@ -62,7 +62,7 @@ opencode --version
   -> 写入 opencode.json
   -> 选择彼源 AI 模型
   -> 发送测试请求
-  -> 在彼源 AI 控制台查看调用记录
+  -> 在彼源 AI 控制台「使用日志」确认请求
 ```
 
 ## 如何接入
@@ -72,7 +72,7 @@ opencode --version
 进入彼源 AI 控制台：
 
 ```txt
-令牌管理 -> 新建令牌
+令牌管理 -> 添加令牌
 ```
 
 建议命名为 `opencode-mac`、`opencode-work`、`opencode-project` 等便于识别的名称。后续查看消耗、停用令牌或排查请求时，可以直接定位到对应客户端。
@@ -116,13 +116,13 @@ opencode
         "baseURL": "https://api.biyuan.ai/v1"
       },
       "models": {
-        "gpt-4.1": {
-          "name": "gpt-4.1"
+        "gpt-5.4": {
+          "name": "gpt-5.4"
         }
       }
     }
   },
-  "model": "biyuan/gpt-4.1"
+  "model": "biyuan/gpt-5.4"
 }
 ```
 
@@ -136,7 +136,7 @@ opencode
 | `models` | 在 OpenCode 中展示的模型列表 |
 | `model` | OpenCode 默认使用的模型，格式为 `provider/model` |
 
-请将示例中的 `gpt-4.1` 替换为彼源 AI 控制台中当前令牌可用的模型名称。首次接入建议只配置一个模型完成验证，确认链路正常后再增加其他模型。
+请将示例中的 `gpt-5.4` 替换为真实模型 ID。模型 ID 从[模型广场](https://biyuan.ai/models)复制；想确认当前令牌实际可用的模型，调用 `GET /v1/models`（令牌设置了模型限制时，以这个返回为准）。首次接入建议只配置一个模型完成验证，确认链路正常后再增加其他模型。
 
 ### 4. 选择模型
 
@@ -156,7 +156,7 @@ opencode
 请用三句话总结这个项目的目录结构。
 ```
 
-如果 OpenCode 能正常返回，并且彼源 AI 控制台中出现调用记录，说明接入已经完成。
+OpenCode 正常返回后，回到彼源 AI 控制台，打开「使用日志」，能看到刚才这条请求（模型、时间、消耗），说明接入成功。
 
 ## 使用环境变量保存令牌
 
@@ -180,13 +180,13 @@ export BIYUAN_API_KEY="<你的彼源 AI 令牌>"
         "apiKey": "{env:BIYUAN_API_KEY}"
       },
       "models": {
-        "gpt-4.1": {
-          "name": "gpt-4.1"
+        "gpt-5.4": {
+          "name": "gpt-5.4"
         }
       }
     }
   },
-  "model": "biyuan/gpt-4.1"
+  "model": "biyuan/gpt-5.4"
 }
 ```
 
@@ -212,16 +212,16 @@ export BIYUAN_API_KEY="<你的彼源 AI 令牌>"
 4. 确认 `options.baseURL` 为 `https://api.biyuan.ai/v1`。
 5. 执行 `/models`，选择 `Biyuan` 下的目标模型。
 6. 发送一条测试请求。
-7. 回到彼源 AI 控制台查看调用记录和额度消耗。
+7. 回到彼源 AI 控制台，打开「使用日志」，确认能看到刚才这条请求（模型、时间、消耗）。
 
 ## 注意事项
 
 - `baseURL` 需要填写 `https://api.biyuan.ai/v1`，不要省略 `/v1`。
 - `provider` 名称需要与 `/connect` 中填写的 Provider ID 保持一致。
-- 模型名称需要与彼源 AI 控制台显示一致。
+- 模型 ID 从[模型广场](https://biyuan.ai/models)复制；令牌设置了模型限制时，以 `GET /v1/models` 返回为准。
 - 不建议多个客户端共用同一枚高权限令牌。
 - 不建议把真实令牌提交到项目仓库。
-- 如果某个模型依赖 Responses 风格接口，请先在彼源 AI 控制台确认该模型和接口当前可用。
+- 如果某个模型依赖 Responses 风格接口，先到[模型广场](https://biyuan.ai/models)查看该模型卡片的接口标注；想确认当前令牌实际可用的模型，调用 `GET /v1/models`（令牌设置了模型限制时，以这个返回为准）。
 
 ## 常见问题
 
@@ -257,14 +257,14 @@ OpenCode 的 OpenAI-compatible provider 会基于该地址请求 OpenAI 兼容�
 
 ### 模型名称应该怎么写
 
-以彼源 AI 控制台显示为准。`models` 中的 key 是实际请求使用的模型名称，`name` 是在 OpenCode 中展示的名称。通常保持两者一致即可。
+模型 ID 从[模型广场](https://biyuan.ai/models)复制；想确认当前令牌实际可用的模型，调用 `GET /v1/models`（令牌设置了模型限制时，以这个返回为准）。`models` 中的 key 是实际请求使用的模型名称，`name` 是在 OpenCode 中展示的名称。通常保持两者一致即可。
 
 示例：
 
 ```json
 "models": {
-  "gpt-4.1": {
-    "name": "gpt-4.1"
+  "gpt-5.4": {
+    "name": "gpt-5.4"
   }
 }
 ```
@@ -272,12 +272,12 @@ OpenCode 的 OpenAI-compatible provider 会基于该地址请求 OpenAI 兼容�
 默认模型需要写成：
 
 ```json
-"model": "biyuan/gpt-4.1"
+"model": "biyuan/gpt-5.4"
 ```
 
 ### 如何确认请求是否经过彼源 AI
 
-最直接的方式是在彼源 AI 控制台查看调用记录。如果 OpenCode 返回成功，但控制台没有记录，通常说明当前配置仍在使用其他 provider，或当前项目没有加载包含 `biyuan` 的 `opencode.json`。
+最直接的方式：回到彼源 AI 控制台，打开「使用日志」，能看到刚才这条请求（模型、时间、消耗），说明请求确实经过了彼源 AI。如果 OpenCode 返回成功，但「使用日志」里没有这条请求，通常说明当前配置仍在使用其他 provider，或当前项目没有加载包含 `biyuan` 的 `opencode.json`。
 
 ## 官方参考
 

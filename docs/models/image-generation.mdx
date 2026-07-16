@@ -6,133 +6,53 @@ sidebar_position: 1
 
 # 文生图
 
-彼源 AI 当前已提供 `POST /v1/images/generations` 接口，用于执行图片生成请求。当前 OpenAPI 示例使用 `qwen-image-plus`，实际可用模型仍以当前分组与令牌权限为准。
+这一页帮你用 `POST /v1/images/generations` 发出第一张图。不想写代码的话，控制台的[操练场](/docs/getting-started/playground)选图片模型也能直接生成。
 
-## 适用场景
+完整端点是 `https://api.biyuan.ai/v1/images/generations`。模型 ID 从[模型广场](https://biyuan.ai/models)的「图片」分类复制；想确认当前令牌实际可用的模型，调用 `GET /v1/models`（令牌设置了模型限制时，以这个返回为准）。下面用 `gpt-image-2` 作示例。
 
-- 验证图片生成能力是否已开放
-- 为后端服务或客户端建立首条图片请求链路
-- 将图片生成问题与客户端问题分离排查
+## 发一条请求
 
-## 前置条件
-
-开始前，请确认以下条件已经满足：
-
-- 当前令牌可用
-- 当前分组已开放至少一个图片模型
-- Base URL 为 `https://api.biyuan.ai/v1`
-- 已准备一段结构清晰的提示词
-
-## 最小请求
+把 `<YOUR_TOKEN>` 换成你的令牌（`sk-` 开头，在控制台[令牌管理](/docs/platform/token-management)创建）。
 
 ```bash
 curl https://api.biyuan.ai/v1/images/generations \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <YOUR_TOKEN>" \
   -d '{
-    "model": "qwen-image-plus",
-    "input": {
-      "messages": [
-        {
-          "role": "user",
-          "content": [
-            {
-              "text": "一只戴着红围巾的白猫坐在木窗边，清晨阳光打进来，电影感摄影，细节丰富"
-            }
-          ]
-        }
-      ]
-    },
-    "parameters": {
-      "size": "1328*1328",
-      "prompt_extend": true,
-      "watermark": false,
-      "negative_prompt": ""
-    }
+    "model": "gpt-image-2",
+    "prompt": "一只戴着红围巾的白猫坐在木窗边，清晨阳光打进来，电影感摄影，细节丰富",
+    "n": 1
   }'
 ```
 
-## 返回结果说明
+## 看返回里的什么
 
-成功时，返回结果通常包含：
+成功时 `data` 数组里至少有一张图，取其一即可：
 
-- `created`
-- `data[].url`
-- `data[].revised_prompt`
+- `data[].url`：图片链接
+- `data[].b64_json`：base64 图片内容。b64_json 是把图片编码成文本的格式（base64），把这段内容解码保存成 .png 即可；多数工具和代码库都支持
+- `data[].revised_prompt`：部分模型会回填改写后的提示词，可能为空
 
-验证时建议重点确认：
+`url` 和 `b64_json` 通常只有一个有值，取决于这个模型返回的是链接还是 base64。
 
-- `data` 中是否包含图片结果
-- `revised_prompt` 是否偏离原始意图过大
+## 常用参数
 
-## 常用参数说明
+| 参数 | 作用 | 首次建议 |
+| --- | --- | --- |
+| `model` | 图片模型名称 | 从[模型广场](https://biyuan.ai/models)复制 |
+| `prompt` | 画面描述 | 写清主体、环境、风格 |
+| `n` | 一次生成几张 | 先用 `1` |
+| `size` | 输出尺寸 | 先省略，用模型默认 |
+| `quality` | 质量档位（部分模型） | 基础请求成功后再加 |
 
-### `model`
+提示词写清主体、环境、风格和画面方向，出图更稳。首次别上大尺寸和一堆参数，先把链路跑通。
 
-用于指定图片模型。建议先通过 `GET /v1/models` 或控制台确认模型可见性，再填写目标值。
+## 排错
 
-### `input.messages`
-
-该接口当前使用消息数组结构，而不是单独的顶层 `prompt` 字段。首次调用建议使用最简单结构：
-
-- `role` 固定为 `user`
-- `content` 中仅包含一个 `text`
-
-### `parameters.size`
-
-用于控制输出尺寸。首次验证建议使用常规尺寸，不建议在首轮测试时直接使用极端分辨率。
-
-### `parameters.prompt_extend`
-
-用于控制系统是否扩展提示词。首次验证可开启，以获得较稳定的出图效果；如需严格对比提示词效果，可在后续测试中关闭。
-
-### `parameters.watermark`
-
-用于控制是否添加水印。内部测试场景通常会先关闭。
-
-## 建议排查顺序
-
-如图片生成失败，建议按以下顺序排查：
-
-1. 确认令牌有效
-2. 确认模型在当前分组中可见
-3. 缩短提示词
-4. 将尺寸调整为常规值
-5. 最后再考虑上游波动
-
-## 常见问题
-
-### 模型不可见
-
-通常说明当前分组未开放目标模型，而非接口本身异常。
-
-### 使用了错误的请求结构
-
-该接口当前使用 `input.messages` 结构。若直接使用顶层 `prompt`，请求通常无法成功。
-
-### 提示词过于空泛
-
-过于简单的提示词即使能够出图，也往往难以获得稳定结果。建议明确描述主体、环境、风格和画面方向。
-
-### 首次即使用大尺寸
-
-大尺寸会增加验证成本，不利于首轮排查。建议先以链路建立为目标，再逐步扩展参数。
-
-### `curl` 正常但客户端失败
-
-此类情况通常说明问题更可能出在客户端请求封装，而非网关主链路。
-
-## 使用建议
-
-建议按以下顺序建立图片主链路：
-
-1. 执行 `GET /v1/models`
-2. 确认一个图片模型
-3. 发送最小图片请求
-4. 成功后再调整尺寸与提示词
+出图失败时，先跑 `GET /v1/models` 确认目标图片模型可见——看不到多半是当前分组没开放这个模型，而不是接口本身有问题。图片模型不能填进 TRAE、Cursor 这类聊天入口，原因见[图片模型](/docs/models/images)。
 
 ## 继续阅读
 
-- [编辑图片](/docs/models/image-editing)
-- [HTTP 状态码总览](/docs/faq/http-status-codes)
-- [API 概览](/docs/api-reference/overview)
+- [图片编辑](/docs/models/image-editing)
+- [图片模型](/docs/models/images)
+- [错误与状态码](/docs/platform/errors-and-retries)

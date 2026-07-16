@@ -6,7 +6,7 @@ sidebar_position: 7
 
 # NextChat
 
-NextChat 是一款轻量级 AI 聊天前端，支持 Web、自部署以及多端应用形态。它可以通过 OpenAI provider 接入 OpenAI 兼容接口。接入彼源 AI 后，用户可以在 NextChat 中使用彼源 AI 令牌调用可用模型，并在彼源 AI 控制台查看调用记录与额度消耗。
+NextChat 是一款轻量级 AI 聊天前端，支持 Web、自部署以及多端应用形态。它可以通过 OpenAI provider 接入 OpenAI 兼容接口。接入彼源 AI 后，用户可以在 NextChat 中使用彼源 AI 令牌调用可用模型，并在彼源 AI 控制台的「使用日志」中查看每一条请求与消耗。
 
 ## 打开或部署 NextChat
 
@@ -33,8 +33,8 @@ NextChat 是一款轻量级 AI 聊天前端，支持 Web、自部署以及多端
 | --- | --- |
 | NextChat | 已自部署，或准备通过 Docker / Vercel 部署 |
 | API Base URL | `https://api.biyuan.ai` |
-| API Key | 在“令牌管理”中创建的 `sk-` 开头令牌 |
-| 模型名称 | 当前令牌可用的模型名称，以控制台显示为准 |
+| API Key | 在「令牌管理」中创建的 `sk-` 开头令牌 |
+| 模型名称 | 从[模型广场](https://biyuan.ai/models)复制模型 ID；令牌设置了模型限制时，以 `GET /v1/models` 返回为准 |
 
 > 注意：NextChat 的 `BASE_URL` 默认值是 `https://api.openai.com`，它会在请求时自动拼接 `v1/chat/completions`、`v1/models` 等路径。因此接入彼源 AI 时应填写 `https://api.biyuan.ai`，不要填写 `https://api.biyuan.ai/v1`，否则可能出现 `/v1/v1/...` 路径错误。
 
@@ -58,7 +58,7 @@ NextChat 是一款轻量级 AI 聊天前端，支持 Web、自部署以及多端
 进入彼源 AI 控制台：
 
 ```txt
-令牌管理 -> 新建令牌
+令牌管理 -> 添加令牌
 ```
 
 建议命名为 `nextchat`、`nextchat-web`、`nextchat-team` 等便于识别的名称。后续查看 NextChat 消耗、停用令牌或排查请求时，可以直接定位到对应令牌。
@@ -108,8 +108,8 @@ CUSTOM_MODELS="-all,+<模型名称>"
 示例：
 
 ```bash title=".env"
-CUSTOM_MODELS="-all,+gpt-4.1"
-DEFAULT_MODEL="gpt-4.1"
+CUSTOM_MODELS="-all,+gpt-5.4"
+DEFAULT_MODEL="gpt-5.4"
 ```
 
 模型名称必须与彼源 AI 控制台显示一致。首次验证建议只开放一个模型，确认链路正常后再逐步扩展。
@@ -122,7 +122,7 @@ DEFAULT_MODEL="gpt-4.1"
 请用一句话介绍你自己。
 ```
 
-如果 NextChat 能正常返回，并且彼源 AI 控制台中出现调用记录，说明接入已经完成。
+NextChat 能正常返回后，回到彼源 AI 控制台，打开「使用日志」，能看到刚才这条请求（模型、时间、消耗），说明接入成功。
 
 ## Docker 示例
 
@@ -133,12 +133,12 @@ docker run -d -p 3000:3000 \
   -e OPENAI_API_KEY="<你的彼源 AI 令牌>" \
   -e BASE_URL="https://api.biyuan.ai" \
   -e CODE="your-password" \
-  -e CUSTOM_MODELS="-all,+gpt-4.1" \
-  -e DEFAULT_MODEL="gpt-4.1" \
+  -e CUSTOM_MODELS="-all,+gpt-5.4" \
+  -e DEFAULT_MODEL="gpt-5.4" \
   yidadaa/chatgpt-next-web
 ```
 
-请根据控制台实际可用模型替换 `gpt-4.1`。
+请根据控制台实际可用模型替换 `gpt-5.4`。
 
 ## Vercel 示例
 
@@ -189,7 +189,7 @@ docker run -d -p 3000:3000 \
 4. 如需限制模型，确认 `CUSTOM_MODELS` 中的模型名称正确。
 5. 重新部署或重启 NextChat。
 6. 在 NextChat 中选择目标模型并发送测试消息。
-7. 回到彼源 AI 控制台查看调用记录和额度消耗。
+7. 回到彼源 AI 控制台，打开「使用日志」，能看到刚才这条请求（模型、时间、消耗），说明接入成功。
 
 ## 注意事项
 
@@ -225,7 +225,7 @@ NextChat 会自动拼接 `v1/chat/completions` 和 `v1/models` 等路径。如�
 - `BASE_URL` 没有设置成功。
 - 修改环境变量后没有重新部署或重启。
 - 当前部署环境读取的是旧变量。
-- 在页面设置中启用了其他自定义配置。
+- 页面里的自定义接口设置覆盖了部署配置。打开 NextChat 的「设置」，检查「自定义接口」及接口地址相关设置（不同版本名称略有差异），确认没有覆盖部署时配置的彼源 AI 地址；如被覆盖，改回或关闭该项。
 
 ### 模型列表中没有目标模型
 
@@ -252,13 +252,14 @@ DEFAULT_MODEL="<模型名称>"
 请依次检查：
 
 - `OPENAI_API_KEY` 是否完整复制，且以 `sk-` 开头。
-- 当前令牌是否启用，且仍有可用额度。
-- 当前令牌是否有目标模型权限。
+- 当前令牌是否处于启用状态、未被停用。
 - `BASE_URL` 是否填写为 `https://api.biyuan.ai`。
+
+如果报 403 且提示「该令牌额度已用尽」，是这个令牌自身的限额用完了，充值不能解除——到「令牌管理」编辑该令牌调高额度（需开启高级模式），或新建一个足额令牌更换；提示「用户额度不足」才是账户余额不够，去「钱包管理」充值。详见[错误与状态码](/docs/platform/errors-and-retries)。
 
 ### 如何确认请求是否经过彼源 AI
 
-最直接的方式是在彼源 AI 控制台查看调用记录。若 NextChat 返回成功，但控制台没有记录，通常说明当前请求没有使用彼源 AI endpoint，或部署仍在使用旧环境变量。
+最直接的方式是回到彼源 AI 控制台，打开「使用日志」，看有没有刚才这条请求。若 NextChat 返回成功，但「使用日志」里没有这条请求，通常说明当前请求没有使用彼源 AI endpoint，或部署仍在使用旧环境变量。
 
 ## 官方参考
 
@@ -270,4 +271,4 @@ DEFAULT_MODEL="<模型名称>"
 
 - [Open WebUI](/docs/integrations/open-webui)
 - [令牌管理](/docs/platform/token-management)
-- [错误与重试](/docs/platform/errors-and-retries)
+- [错误与状态码](/docs/platform/errors-and-retries)

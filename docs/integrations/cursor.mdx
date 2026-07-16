@@ -1,187 +1,128 @@
 ---
 title: "Cursor"
-description: "在 Cursor 中配置彼源 AI API endpoint、令牌和模型"
+description: "在 Cursor 中配置彼源 AI 令牌、服务地址和聊天模型"
 sidebar_position: 2
 ---
 
 # Cursor
 
-Cursor 是一款面向开发者的 AI 代码编辑器，基于 VS Code 体验构建，支持代码问答、文件改写、Inline Edit、Chat、Agent 等开发场景。接入彼源 AI 后，可以在 Cursor 中通过 OpenAI 兼容接口调用彼源 AI 提供的模型，并使用彼源 AI 令牌统一管理鉴权、额度和调用记录。
+按照以下步骤，你可以把彼源 AI 连接到 Cursor，并在 Chat 或 Agent 中选择彼源 AI 提供的聊天模型。
 
-## 下载 Cursor
+## 开始前准备
 
-如本机尚未安装 Cursor，请先从官方渠道下载：
-
-- [Cursor 官方下载](https://cursor.com/en-US/download)
-- [Cursor 安装说明](https://docs.cursor.com/en/get-started/installation)
-
-安装完成后，打开 Cursor，并确认可以进入 `Cursor Settings`。
-
-## 适用场景
-
-- 希望在 IDE 中快速接入彼源 AI 模型。
-- 希望使用 Cursor 进行代码解释、代码生成、文件改写和项目问答。
-- 希望将 Cursor 的模型调用与其他客户端分开管理。
-- 希望通过单独令牌控制 Cursor 的额度、权限和调用记录。
-
-## 前置条件
-
-开始前，请先准备以下信息：
-
-| 项目 | 说明 |
+| 项目 | 需要准备的内容 |
 | --- | --- |
-| Cursor | 已安装并可以正常打开 |
-| API Base URL | `https://api.biyuan.ai/v1` |
-| API Key | 在“令牌管理”中创建的 `sk-` 开头令牌 |
-| 模型名称 | 当前令牌可用的模型名称，以控制台显示为准 |
+| Cursor | 已安装并登录，且当前套餐支持选择自定义模型 |
+| 彼源 AI 令牌 | 以 `sk-` 开头；在控制台[令牌管理](/docs/platform/token-management)点击**添加令牌**创建，或复制一个可用令牌 |
+| 服务地址（Base URL） | `https://api.biyuan.ai/v1` |
+| 模型 ID | 从[模型广场](https://biyuan.ai/models)复制要使用的完整模型 ID |
 
-建议为 Cursor 单独创建令牌，不要复用生产服务、团队共享或其他客户端正在使用的高权限令牌。
+本页配置用于 Cursor 的 Chat 和 Agent。代码自动补全（Tab）等 Cursor 专属功能仍可能使用 Cursor 自带模型。
 
-## 接入流程
+## 配置 Cursor
+
+### 1. 打开 Models 设置
+
+进入 `Cursor Settings（设置） -> Models（模型）`，然后展开 `API Keys（API 密钥）` 区域。
+
+### 2. 填写并启用彼源 AI 令牌
+
+1. 在 `OpenAI API Key` 中填写彼源 AI 令牌（以 `sk-` 开头，在控制台[令牌管理](/docs/platform/token-management)点击**添加令牌**创建）
+2. 等待界面显示 `Secret saved（已保存）`
+3. 打开 `OpenAI API Key` 开关
+4. 在确认对话框中选择启用
+
+部分版本会显示 `Verify`（验证）按钮，点击即可校验令牌；如果界面中没有 `Verify` 按钮，保存令牌后直接打开 `OpenAI API Key` 开关即可。
+
+### 3. 设置服务地址
+
+1. 打开 `Override OpenAI Base URL`
+2. 填写：
 
 ```text
-创建 Cursor 专用令牌
-  -> 确认可用模型
-  -> 打开 Cursor Settings
-  -> 填写 API Key 和 Base URL
-  -> 添加或选择模型
-  -> 发送一次测试请求
-```
-
-## 如何接入
-
-### 1. 创建 Cursor 专用令牌
-
-进入彼源 AI 控制台：
-
-```txt
-令牌管理 -> 新建令牌
-```
-
-建议命名为 `cursor-dev`、`cursor-mac`、`cursor-work` 等便于识别的名称。后续如果需要排查 Cursor 消耗、停用某台设备或调整权限，可以直接定位到对应令牌。
-
-### 2. 确认模型可用
-
-在控制台中查看当前令牌可用的模型。首次接入建议只选择一个模型完成验证，确认 Cursor 和彼源 AI 之间的链路正常后，再增加其他模型。
-
-模型名称需要与控制台显示保持一致。例如：
-
-```txt
-gpt-4.1
-```
-
-如使用其他模型，请以当前控制台中可见、可调用的名称为准。
-
-### 3. 打开 Cursor 模型设置
-
-在 Cursor 中进入：
-
-```txt
-Cursor Settings -> Models
-```
-
-找到 OpenAI 或 OpenAI API Key 相关配置区域。不同 Cursor 版本的界面名称可能略有差异，但通常需要完成以下三项：
-
-- 启用 OpenAI API Key。
-- 填写彼源 AI API Key。
-- 启用或填写 Override OpenAI Base URL。
-
-### 4. 填写彼源 AI 配置
-
-在 Cursor 的 OpenAI 兼容配置中填写：
-
-| 字段 | 填写内容 |
-| --- | --- |
-| OpenAI API Key | 彼源 AI 令牌，例如 `sk-...` |
-| Override OpenAI Base URL | `https://api.biyuan.ai/v1` |
-| Model | 当前令牌可用的模型名称 |
-
-填写完成后，点击 Cursor 界面中的 `Verify`、`Save` 或对应确认按钮。若当前版本提供连接测试，建议先完成验证再进入正式会话。
-
-### 5. 添加或选择模型
-
-如果模型列表中已经出现目标模型，直接选择即可。
-
-如果列表中没有目标模型，可以尝试使用 `Add Custom Model` 添加模型名称。添加时请使用彼源 AI 控制台中显示的完整模型名，不要自行改写大小写、前缀或后缀。
-
-首次验证建议选择一个普通聊天或编码模型，不建议同时添加大量模型。这样更容易判断问题来自模型名称、令牌权限，还是 Cursor 配置本身。
-
-### 6. 发送测试请求
-
-打开一个项目目录，在 Cursor Chat 中发送一个简单请求：
-
-```txt
-请总结当前文件的作用，并指出可以改进的地方。
-```
-
-如果能够正常返回，并且彼源 AI 控制台中出现对应调用记录，说明接入已经完成。
-
-## 验证方法
-
-推荐按以下顺序验证：
-
-1. 在彼源 AI 控制台确认令牌处于启用状态。
-2. 在 Cursor 中填写 API Key 和 Base URL。
-3. 点击 `Verify` 或保存配置。
-4. 添加或选择一个模型。
-5. 发送一条简单 Chat 请求。
-6. 回到彼源 AI 控制台查看调用记录和额度消耗。
-
-## 注意事项
-
-- Cursor 自定义 API Key 主要适用于标准聊天模型。
-- Tab Completion 等依赖 Cursor 专用模型的能力，可能仍会使用 Cursor 内置模型。
-- Override OpenAI Base URL 可能影响 Cursor 对 OpenAI 模型的整体路由。
-- 如果需要同时使用 Cursor 原生模型和彼源 AI 模型，建议保留一个清晰的切换流程。
-
-## 常见问题
-
-### Base URL 应该填写什么
-
-填写：
-
-```txt
 https://api.biyuan.ai/v1
 ```
 
-Cursor 通过 OpenAI 兼容接口接入彼源 AI，因此这里需要包含 `/v1`。
+请完整填写上面的地址。不要在后面添加 `/chat/completions`，也不要删除 `/v1`，否则 Cursor 将无法连接到正确的聊天接口。
 
-### API Key 验证失败
+### 4. 添加聊天模型
+
+先从[模型广场](https://biyuan.ai/models)复制一个文本模型的完整 ID，然后在 `Add or search model` 中输入该 ID：
+
+1. 点击 `Add Custom Model`
+2. 在随后出现的输入框中确认模型 ID
+3. 点击 `Add`
+4. 确认模型右侧的开关已经打开
+
+如需使用多个模型，请重复以上步骤逐个添加。
+
+### 5. 发送第一条消息
+
+回到 Chat 或 Agent，在模型选择器中选择刚添加的模型，不要选择 `Auto`。然后发送一条简单消息，例如：
+
+```text
+只回复 OK
+```
+
+收到正常回复后，回到彼源 AI 控制台，打开「使用日志」，能看到刚才这条请求（模型、时间、消耗），说明接入成功。`Auto` 会由 Cursor 自己选择模型，不一定使用彼源 AI。
+
+## 选择模型
+
+彼源 AI 的模型会持续更新。模型 ID 从[模型广场](https://biyuan.ai/models)复制；想确认当前令牌实际可用的模型，调用 `GET /v1/models`（令牌设置了模型限制时，以这个返回为准）。
+
+### 文本聊天模型
+
+文本聊天模型（例如 `gpt-4o-mini`、`grok-4.5`）都可以按本页步骤添加。首次配置时，从模型广场任选一个文本模型，确认连接成功后再添加其他模型。
+
+如果 Cursor 提示某个名称中带有 `reasoning`（推理）的模型不可用，请先改用名称中不带 `reasoning` 的文本模型完成验证。
+
+### 名称以 claude- 或 gemini- 开头的模型
+
+Cursor 可能把名称以 `claude-` 或 `gemini-` 开头的模型交给内置的 Anthropic 或 Google 连接，而不是使用上面填写的彼源 AI 服务地址。如果选择这类模型发消息后，彼源 AI 控制台的「使用日志」里看不到这条请求，请改用其他文本聊天模型。想继续用这类被接管的模型，可以换工具：Claude 系列见 [Claude Code](/docs/integrations/claude-code)，Gemini 等其他模型见 [TRAE IDE](/docs/integrations/trae)。
+
+### 不能作为聊天模型添加的模型
+
+在模型广场上，模型卡片标注了 Responses API（一种独立的开发接口）或图片生成的模型，不能通过本页的自定义聊天入口使用，例如 `gpt-5.4-pro`（Responses API）、`gpt-image-2`（图片生成）。如需生成图片，请使用[文生图接口](/docs/models/image-generation)。
+
+## 哪些功能会使用彼源 AI
+
+| Cursor 功能 | 使用方式 |
+| --- | --- |
+| Chat | 使用你在模型选择器中选中的彼源 AI 聊天模型 |
+| Agent | 可以使用所选聊天模型；工具和文件操作能力取决于模型与 Cursor 版本 |
+| Tab 代码自动补全 | 继续使用 Cursor 自带模型 |
+| 图片生成 | 不使用聊天模型入口，请改用彼源 AI 图片接口 |
+
+## 常见问题
+
+### 提示 Named models unavailable
+
+这表示当前 Cursor 套餐不允许选择自定义模型。要继续使用彼源 AI，请更换为支持自定义模型的 Cursor 套餐；具体哪些套餐支持，以 Cursor 官方定价页和文档说明为准。
+
+### 已添加模型，但彼源 AI「使用日志」里没有这条请求
 
 请依次检查：
 
-- API Key 是否完整复制，且以 `sk-` 开头。
-- Base URL 是否填写为 `https://api.biyuan.ai/v1`。
-- 当前令牌是否已启用。
-- 当前令牌是否还有可用额度。
-- 当前网络是否可以访问彼源 AI API。
+- 模型选择器中选中的是刚添加的完整模型 ID，而不是 `Auto`
+- `OpenAI API Key` 和 `Override OpenAI Base URL` 两个开关都已打开
+- 服务地址是 `https://api.biyuan.ai/v1`
+- 当前 Cursor 套餐支持选择自定义模型
+- 如果模型名称以 `claude-` 或 `gemini-` 开头，先改用其他文本聊天模型重试
 
-### 模型列表中没有目标模型
+仍然不确定的话：登录控制台，在[操练场](/docs/getting-started/playground)选同一个模型发一句话，能收到回复就说明账号、令牌和额度都正常，问题多半出在客户端配置。
 
-可以尝试使用 `Add Custom Model` 手动添加模型名称。模型名称必须与彼源 AI 控制台显示一致。
+### 聊天可以使用，但 Tab 代码补全没有变化
 
-如果添加后仍不可用，建议先换用一个已确认可调用的模型完成验证，再排查目标模型本身的权限和兼容性。
+这是正常现象。本页配置只影响 Chat 和 Agent；Tab 代码自动补全仍由 Cursor 提供。
 
-### Chat 可以用，但 Tab Completion 没有变化
+### 如何切回 Cursor 自带模型
 
-这是 Cursor 的正常限制之一。自定义 API Key 主要用于标准聊天模型，Tab Completion 等专用能力可能继续使用 Cursor 内置模型，不一定会通过彼源 AI 令牌调用。
-
-### 开启 Override OpenAI Base URL 后，其他模型异常
-
-该设置可能会影响 Cursor 对 OpenAI 相关模型的整体路由。如果需要频繁切换 Cursor 原生模型和彼源 AI 模型，建议在切换前确认当前 Base URL、API Key 和模型选择是否一致。
-
-### 如何确认请求是否经过彼源 AI
-
-最直接的方式是在彼源 AI 控制台查看调用记录。若 Cursor 返回成功，但控制台没有记录，通常说明当前请求没有使用彼源 AI 的 API endpoint，或 Cursor 仍在使用原有模型配置。
-
-## 官方参考
-
-- [Cursor API Keys](https://docs.cursor.com/advanced/api-keys)
-- [Cursor Models](https://docs.cursor.com/en/settings/models)
-- [Cursor Installation](https://docs.cursor.com/en/get-started/installation)
+先关闭 `OpenAI API Key` 和 `Override OpenAI Base URL` 两个开关，再选择 Cursor 自带模型。需要重新使用彼源 AI 时，再打开这两个开关并选择已添加的模型。
 
 ## 继续阅读
 
-- [Claude Code](/docs/integrations/claude-code)
-- [OpenAI Codex](/docs/integrations/openai-codex)
+- [模型广场](https://biyuan.ai/models)
 - [令牌管理](/docs/platform/token-management)
+- [文生图](/docs/models/image-generation)
+- [错误与状态码](/docs/platform/errors-and-retries)
+- [OpenAI 兼容说明](/docs/api-reference/openai-compatibility)

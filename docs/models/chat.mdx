@@ -1,37 +1,37 @@
 ---
-title: "聊天"
+title: "聊天与文本"
 description: "使用 /v1/chat/completions 或 /v1/messages 建立聊天主链路"
 sidebar_position: 1
 ---
 
-# 聊天
+# 聊天与文本
 
-彼源 AI 当前提供两条主要聊天接口路径：
+彼源 AI 提供两条聊天接口，任选其一即可开始对话：
 
-- `POST /v1/chat/completions`
-- `POST /v1/messages`
+- `POST /v1/chat/completions` — OpenAI 兼容格式，适配绝大多数 SDK、客户端和后端服务。
+- `POST /v1/messages` — Anthropic Claude Messages 格式，适合原生基于 Claude 结构的工作流。
 
-对于大多数 SDK、客户端和后端服务，推荐优先使用 `chat/completions`。如当前工作流原生基于 Anthropic Messages 协议，可使用 `messages` 路径。
+新接入优先选 `chat/completions`。只有当你的工具原生使用 Claude Messages（需要 `anthropic-version` 请求头）时才用 `messages`。
 
-## 接口选择建议
+模型 ID 从[模型广场](https://biyuan.ai/models)复制，填进下面请求的 `model` 字段；想确认当前令牌实际可用的模型，调用 `GET /v1/models`（令牌设置了模型限制时，以这个返回为准）。
 
-### `/v1/chat/completions`
+## Base URL 还是完整地址
 
-适用于以下场景：
+客户端要你填地址时，先看它要哪一种：
 
-- 通用 OpenAI 兼容接入
-- 主流客户端与后端服务
-- 首次 API 验证
+| 客户端要求填 | 该填什么 |
+| --- | --- |
+| 服务地址（Base URL） | `https://api.biyuan.ai/v1` |
+| 完整端点（Full URL） | `https://api.biyuan.ai/v1/chat/completions` |
 
-### `/v1/messages`
+两类输入框不要混填。有两个例外：
 
-适用于以下场景：
+- 用 Anthropic Messages 格式的客户端（如 TRAE 的 Anthropic 模式），服务地址填 `https://api.biyuan.ai`（不带 `/v1`），完整端点是 `https://api.biyuan.ai/v1/messages`。
+- 有些客户端（如 NextChat、Cherry Studio）会自己拼接 `/v1`，这时服务地址填 `https://api.biyuan.ai`（不带 `/v1`）。以对应客户端集成页为准。
 
-- 现有工作流基于 Anthropic Claude Messages 协议
-- 需要保持 Claude 原生请求结构
-- 已明确使用 `anthropic-version` 请求头
+## 发一条聊天请求（Chat Completions）
 
-## 最小请求：Chat Completions
+把 `<YOUR_TOKEN>` 换成你的令牌（`sk-` 开头，在控制台[令牌管理](/docs/platform/token-management)创建）。
 
 ```bash
 curl https://api.biyuan.ai/v1/chat/completions \
@@ -40,22 +40,14 @@ curl https://api.biyuan.ai/v1/chat/completions \
   -d '{
     "model": "gpt-5.4",
     "messages": [
-      {
-        "role": "user",
-        "content": "请用一句话介绍彼源 AI。"
-      }
+      { "role": "user", "content": "请用一句话介绍彼源 AI。" }
     ]
   }'
 ```
 
-该请求主要用于验证：
+收到一段回复，就说明令牌、地址和模型都通了。
 
-- 令牌是否有效
-- Base URL 是否正确
-- 当前模型是否可用
-- 聊天主链路是否已建立
-
-## 最小请求：Claude Messages
+## 发一条 Claude Messages 请求
 
 ```bash
 curl https://api.biyuan.ai/v1/messages \
@@ -66,71 +58,31 @@ curl https://api.biyuan.ai/v1/messages \
     "model": "claude-sonnet-4-6",
     "max_tokens": 512,
     "messages": [
-      {
-        "role": "user",
-        "content": "请用三句话总结这段内容。"
-      }
+      { "role": "user", "content": "请用三句话总结这段内容。" }
     ]
   }'
 ```
 
-使用该接口时，应特别注意以下字段：
+用这条接口时，`anthropic-version` 和 `max_tokens` 都必须带上。
 
-- `anthropic-version`
-- `max_tokens`
+## 常用可选能力
 
-## 参数使用建议
+`/v1/chat/completions` 支持这些字段，按需添加：
 
-`/v1/chat/completions` 当前已支持多项扩展能力，例如：
+- `stream`：流式输出
+- `tools`、`tool_choice`：函数 / 工具调用
+- `response_format`：约束返回格式（如 JSON）
+- `reasoning_effort`：推理模型的思考强度
+- `modalities`、`audio`：多模态与语音输出
 
-- `stream`
-- `tools`
-- `tool_choice`
-- `response_format`
-- `reasoning_effort`
-- `modalities`
-- `audio`
+第一次接入先只发 `model + messages`，通了再逐项加，排错更快。
 
-首次接入建议采用分阶段验证方式：
+## 排错
 
-1. 先仅使用 `model + messages`
-2. 再验证 `stream`
-3. 再验证工具调用
-4. 最后扩展多模态或音频能力
-
-## 常见问题
-
-### 模型不可见
-
-常见原因是当前令牌或分组未开放目标模型。建议先执行 `GET /v1/models` 确认模型可见性。
-
-### `messages` 结构错误
-
-不同客户端导出的消息结构可能存在差异。出现 `400` 时，应优先校验消息数组结构。
-
-### 未携带 `anthropic-version`
-
-使用 `/v1/messages` 时，如未携带 `anthropic-version`，请求可能无法按预期工作。
-
-### 首次验证即叠加过多参数
-
-首次请求同时叠加流式、工具调用和长上下文，会增加排查复杂度。建议采用最小请求逐步扩展。
-
-### 聊天可用但其他能力不可用
-
-聊天能力验证通过并不自动代表图片、视频或音频能力已经开放，这些能力仍取决于当前分组与模型权限。
-
-## 使用建议
-
-建议按以下顺序进行聊天能力验证：
-
-1. 执行 `GET /v1/models`
-2. 选择一个常规聊天模型
-3. 发送非流式最小请求
-4. 成功后再接入客户端或扩展参数
+发不出去时，先跑 `GET /v1/models` 看目标模型在不在返回列表里——看不到多半是当前令牌或分组（Group）没开放这个模型——换一个模型 ID，或新建一个令牌并选择目标分组（见[模型分组](/docs/platform/model-groups)）。用 `/v1/messages` 收到 `400` 时，先检查 `messages` 数组结构和有没有带 `anthropic-version`。
 
 ## 继续阅读
 
-- [Cursor](/docs/integrations/cursor)
-- [HTTP 状态码总览](/docs/faq/http-status-codes)
+- [Completions（旧版补全）](/docs/models/completions)
 - [Embeddings](/docs/models/embeddings)
+- [错误与状态码](/docs/platform/errors-and-retries)

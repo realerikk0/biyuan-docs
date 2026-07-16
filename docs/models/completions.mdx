@@ -1,105 +1,52 @@
 ---
-title: "Completions"
+title: "Completions（旧版补全）"
 description: "给还在用老式 prompt 补全接口的客户端一个稳定迁移入口"
 sidebar_position: 2
 ---
 
-# Completions
+# Completions（旧版补全）
 
-这一页解决的是：
+如果你的工具或历史代码还在调用 `/v1/completions`，这一页帮你在彼源 AI 里把它继续跑通。
 
-**我的工具或历史代码还在走 `/v1/completions`，现在在彼源 AI 里要怎么最稳地继续用。**
+彼源 AI 支持 `POST /v1/completions`。它和聊天接口的区别只有一点：
 
-当前项目里已经明确暴露了：
+- `completions` 用 `prompt`（一段文本）
+- `chat/completions` 用 `messages`（对话数组）
 
-- `POST /v1/completions`
+新项目直接用[聊天](/docs/models/chat)即可，大多数现代客户端和 SDK 都走 `chat/completions`。只有旧 SDK、只带 `prompt` 的历史脚本或老模板才需要这一页。
 
-不过如果你是新接入，通常还是更建议优先走：
+模型 ID 从[模型广场](https://biyuan.ai/models)复制；想确认当前令牌实际可用的模型，调用 `GET /v1/models`（令牌设置了模型限制时，以这个返回为准）。
 
-- [聊天](/docs/models/chat)
+## 发一条请求
 
-因为大多数现代客户端、SDK 和工作流都更偏向 `chat/completions`。
+把 `<YOUR_TOKEN>` 换成你的令牌（`sk-` 开头，在控制台[令牌管理](/docs/platform/token-management)创建）。
 
-## 什么时候还会用到这条
-
-- 旧版 SDK 还没迁走
-- 某些历史脚本只有 `prompt`，没有 `messages`
-- 你在接一些老客户端或老模板
-
-## 最小请求
+先到[模型广场](https://biyuan.ai/models)确认当前提供的 Completions（旧版补全）模型，把下面的模型 ID 换成实际存在的那个。
 
 ```bash
 curl https://api.biyuan.ai/v1/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer <YOUR_TOKEN>" \
   -d '{
-    "model": "gpt-3.5-turbo-instruct",
+    "model": "<模型广场里的模型 ID>",
     "prompt": "请用一句话介绍彼源 AI：",
     "max_tokens": 128
   }'
 ```
 
-这条接口的核心区别很简单：
+字段很少：
 
-- `completions` 用 `prompt`
-- `chat/completions` 用 `messages`
+- `model`：填从模型广场复制的模型 ID，并确认它在当前分组开放。
+- `prompt`：第一次验证用一小段文本就够。
+- `max_tokens`：给个保守值，避免输出过长干扰判断。
+- `stream`：只验证链路时先别开。
 
-## 哪些字段先够用
+## 什么时候该迁到聊天
 
-### `model`
+需要下面任一能力，就迁到 `chat/completions`：多轮对话、工具调用、更现代的客户端兼容、更清晰的消息结构。稳妥的做法是先用 `completions` 把旧链路跑通，再安排时间迁移，不要一边保活旧系统一边改乱新结构。
 
-先确认这个模型在当前分组是否真的开放。
+## 继续阅读
 
-### `prompt`
-
-第一次验证时，直接用一小段文本提示就够了。
-
-### `max_tokens`
-
-建议显式给一个保守值，避免第一次就因为输出长度带来额外噪音。
-
-### `stream`
-
-如果你只是验证链路，先别开流式。
-
-## 最常见的 4 个问题
-
-### 1. 用了只支持 chat 的模型
-
-不是所有聊天模型都适合直接塞进 `completions`。
-
-### 2. 旧代码里 prompt 太长
-
-历史脚本最常见的问题就是上下文越来越长，最后自己把排错复杂度拉高了。
-
-### 3. 把 `prompt` 和 `messages` 混着用
-
-迁移阶段很容易发生这种半新半旧的请求结构。
-
-### 4. 明明该迁到 chat，还硬留在 completions
-
-如果你已经在做新功能，这条接口通常不应该是首选。
-
-## 什么时候该迁走
-
-如果你已经需要这些能力，就该考虑迁到 `chat/completions`：
-
-- 多轮对话
-- 工具调用
-- 更现代的客户端兼容
-- 更清晰的消息结构
-
-## 推荐动作
-
-如果你当前只是为了兼容老系统：
-
-1. 先用 `completions` 把旧链路跑通
-2. 再安排时间迁到 `chat/completions`
-
-这样最稳，不会一边保活旧系统，一边把新结构改乱。
-
-## 下一步
-
-- 你准备升级到主流聊天接口：看[聊天](/docs/models/chat)
-- 你想做检索和 RAG：看[Embeddings](/docs/models/embeddings)
-- 你还在排 400 / 404：看[HTTP 状态码总览](/docs/faq/http-status-codes)
+- [聊天](/docs/models/chat)
+- [Embeddings](/docs/models/embeddings)
+- [错误与状态码](/docs/platform/errors-and-retries)

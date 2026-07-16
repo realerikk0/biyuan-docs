@@ -1,49 +1,23 @@
 ---
-title: "音频与 Realtime"
+title: "音频与实时"
 description: "说明文本转语音、音频转录、音频翻译与 Realtime 接入路径"
 sidebar_position: 1
 ---
 
-# 音频与 Realtime
+# 音频与实时
 
-彼源 AI 当前已提供文本转语音、音频转录、音频翻译与实时连接能力。本文用于说明不同能力对应的接口路径、最小请求和典型排查方向。
+彼源 AI 提供文本转语音、音频转录、音频翻译和实时连接四种能力。模型 ID 从[模型广场](https://biyuan.ai/models)复制；想确认当前令牌实际可用的模型，调用 `GET /v1/models`（令牌设置了模型限制时，以这个返回为准）。本页示例中的 `tts-1`、`whisper-1` 等只是示例，实际可用模型以模型广场为准。
 
-## 可用路径
+| 能力 | 端点 | 做什么 |
+| --- | --- | --- |
+| 文本转语音 | `POST /v1/audio/speech` | 文本生成音频 |
+| 音频转录 | `POST /v1/audio/transcriptions` | 音频转成原语言文本 |
+| 音频翻译 | `POST /v1/audio/translations` | 音频翻译成英文文本 |
+| 实时对话 | `GET /v1/realtime` | WebSocket 实时语音 / 对话 |
 
-当前仓库已明确暴露以下能力：
+## 文本转语音
 
-- `POST /v1/audio/speech`
-- `POST /v1/audio/transcriptions`
-- `POST /v1/audio/translations`
-- `GET /v1/realtime`
-
-## 能力划分
-
-### 文本转语音
-
-用于将文本生成音频文件，路径为：
-
-- `POST /v1/audio/speech`
-
-### 音频转录
-
-用于将音频转换为原语言文本，路径为：
-
-- `POST /v1/audio/transcriptions`
-
-### 音频翻译
-
-用于将音频翻译为英文文本，路径为：
-
-- `POST /v1/audio/translations`
-
-### Realtime
-
-用于通过 WebSocket 建立实时对话或实时语音链路，路径为：
-
-- `GET /v1/realtime`
-
-## 最小请求：文本转语音
+把 `<YOUR_TOKEN>` 换成你的令牌（`sk-` 开头，在控制台[令牌管理](/docs/platform/token-management)创建）。
 
 ```bash
 curl https://api.biyuan.ai/v1/audio/speech \
@@ -57,9 +31,9 @@ curl https://api.biyuan.ai/v1/audio/speech \
   --output speech.mp3
 ```
 
-该接口成功时通常直接返回音频流，而不是 JSON。
+这个接口成功时直接返回音频流，不是 JSON，调用侧要按文件或流处理。
 
-## 最小请求：音频转录
+## 音频转录
 
 ```bash
 curl https://api.biyuan.ai/v1/audio/transcriptions \
@@ -69,13 +43,9 @@ curl https://api.biyuan.ai/v1/audio/transcriptions \
   -F "response_format=json"
 ```
 
-首次验证建议使用以下输入条件：
+首次验证用短音频、清晰人声、`response_format=json`，最容易看出链路是否正常。
 
-- 短音频
-- 清晰人声
-- `response_format=json`
-
-## 最小请求：音频翻译
+## 音频翻译
 
 ```bash
 curl https://api.biyuan.ai/v1/audio/translations \
@@ -84,58 +54,24 @@ curl https://api.biyuan.ai/v1/audio/translations \
   -F "model=whisper-1"
 ```
 
-如目标是普通转写，应优先使用 `transcriptions`，而非 `translations`。
+要保留原语言就用 `transcriptions`；要翻译成英文才用 `translations`。
 
-## Realtime 连接说明
+## Realtime 实时连接
 
-`/v1/realtime` 为 WebSocket 端点，不是普通的 HTTP JSON 接口。连接示例形式如下：
+`/v1/realtime` 是 WebSocket 端点，不是普通 HTTP 接口，要用 WebSocket 客户端连接：
 
 ```text
 wss://api.biyuan.ai/v1/realtime?model=gpt-4o-realtime-preview
 ```
 
-建立连接时，应同时确认：
+连接时确认三点：用的是 WebSocket 协议、`model` 查询参数已填、连接时同样使用你的 `sk-` 令牌鉴权（具体传参方式以你所用 SDK/客户端的 Realtime 接入说明为准）。
 
-- 客户端使用的是 WebSocket 协议
-- Bearer Token 已正确携带
-- `model` 查询参数已填写
+## 排错
 
-## 常见问题
-
-### 将文本转语音接口误当作 JSON 接口处理
-
-`/v1/audio/speech` 成功时返回音频流，调用侧应按文件或流式音频处理，而非 JSON 解析。
-
-### 转录接口未使用 `multipart/form-data`
-
-上传音频文件时，应确认请求体格式正确。
-
-### 首次验证即使用较长音频
-
-长音频会增加排查复杂度。建议先以短音频建立主链路。
-
-### 混淆转写与翻译
-
-保留原语言内容时应使用 `transcriptions`；需要翻译成英文时再使用 `translations`。
-
-### 将 Realtime 当作普通 HTTPS 接口调用
-
-Realtime 接口必须通过 WebSocket 方式建立连接。
-
-### 聊天能力可用但音频能力不可用
-
-此类问题通常与分组和模型权限有关，不应仅根据聊天能力状态作判断。
-
-## 使用建议
-
-建议按以下顺序验证音频相关能力：
-
-1. 先完成文本转语音验证
-2. 再完成短音频转录验证
-3. 最后验证 Realtime 连接
+如果聊天能用、音频不能用，多半是当前分组或模型权限没开放音频模型，先在[模型广场](https://biyuan.ai/models)确认模型再排接口。
 
 ## 继续阅读
 
 - [聊天](/docs/models/chat)
-- [HTTP 状态码总览](/docs/faq/http-status-codes)
-- [API 概览](/docs/api-reference/overview)
+- [视频生成](/docs/models/video-generation)
+- [错误与状态码](/docs/platform/errors-and-retries)

@@ -6,7 +6,7 @@ sidebar_position: 4
 
 # Cherry Studio
 
-Cherry Studio 是一款桌面 AI 聊天客户端，支持 Windows、macOS 和 Linux。它可以接入多个模型服务商，并通过自定义 OpenAI 服务商连接 OpenAI 兼容接口。接入彼源 AI 后，用户可以在 Cherry Studio 中使用彼源 AI 令牌调用可用模型，并在彼源 AI 控制台查看调用记录与额度消耗。
+Cherry Studio 是一款桌面 AI 聊天客户端，支持 Windows、macOS 和 Linux。它可以接入多个模型服务商，并通过自定义 OpenAI 服务商连接 OpenAI 兼容接口。接入彼源 AI 后，用户可以在 Cherry Studio 中使用彼源 AI 令牌调用可用模型，并在彼源 AI 控制台「使用日志」中查看每一条请求与额度消耗。
 
 ## 下载 Cherry Studio
 
@@ -21,7 +21,7 @@ Cherry Studio 是一款桌面 AI 聊天客户端，支持 Windows、macOS 和 Li
 
 - 希望在桌面客户端中快速使用彼源 AI 模型。
 - 希望把聊天、翻译、知识库问答等日常 AI 使用场景集中在一个客户端中。
-- 希望通过单独令牌管理 Cherry Studio 的额度、权限和调用记录。
+- 希望通过单独令牌管理 Cherry Studio 的额度、权限和使用日志。
 - 希望在同一客户端中同时保留彼源 AI 和其他模型服务商配置。
 
 ## 前置条件
@@ -33,7 +33,7 @@ Cherry Studio 是一款桌面 AI 聊天客户端，支持 Windows、macOS 和 Li
 | Cherry Studio | 已安装并可以正常打开 |
 | API Key | 在“令牌管理”中创建的 `sk-` 开头令牌 |
 | API 地址 | `https://api.biyuan.ai` |
-| 模型名称 | 当前令牌可用的模型名称，以控制台显示为准 |
+| 模型名称 | 从[模型广场](https://biyuan.ai/models)复制模型 ID；令牌设置了模型限制时，以 `GET /v1/models` 返回为准 |
 
 > 注意：Cherry Studio 的 `API 地址` 字段通常会自动拼接标准 OpenAI 聊天路径 `/v1/chat/completions`。因此在该字段中填写 `https://api.biyuan.ai` 即可。若你的 Cherry Studio 版本明确显示为 `Base URL`，并要求填写 OpenAI SDK 风格地址，可改填 `https://api.biyuan.ai/v1` 后再进行连通性检查。
 
@@ -57,7 +57,7 @@ Cherry Studio 是一款桌面 AI 聊天客户端，支持 Windows、macOS 和 Li
 进入彼源 AI 控制台：
 
 ```txt
-令牌管理 -> 新建令牌
+令牌管理 -> 添加令牌
 ```
 
 建议命名为 `cherry-studio`、`cherry-mac`、`cherry-desktop` 等便于识别的名称。后续查看 Cherry Studio 消耗、停用某台设备或排查请求时，可以直接定位到对应令牌。
@@ -99,7 +99,7 @@ Cherry Studio 是一款桌面 AI 聊天客户端，支持 Windows、macOS 和 Li
 Cherry Studio 支持两种添加模型的方式：
 
 - 点击 `管理` 或 `Manage`，从接口返回的模型列表中选择需要使用的模型。
-- 如果模型列表没有自动出现，手动添加彼源 AI 控制台中显示的完整模型名称。
+- 如果模型列表没有自动出现，手动添加从[模型广场](https://biyuan.ai/models)复制的完整模型 ID。
 
 首次验证建议只添加一个常用聊天模型。确认链路正常后，再逐步添加其他模型，避免一次性添加过多模型导致排查困难。
 
@@ -111,7 +111,7 @@ Cherry Studio 支持两种添加模型的方式：
 请用一句话介绍你自己。
 ```
 
-如果 Cherry Studio 能正常返回，并且彼源 AI 控制台中出现调用记录，说明接入已经完成。
+Cherry Studio 正常返回后，回到彼源 AI 控制台，打开「使用日志」，能看到刚才这条请求（模型、时间、消耗），说明接入成功。
 
 ## 通过控制台一键打开
 
@@ -146,7 +146,7 @@ Cherry Studio 支持两种添加模型的方式：
 4. 添加一个已确认可用的模型。
 5. 点击 Cherry Studio 的检查或验证按钮。
 6. 在聊天界面发送一条测试消息。
-7. 回到彼源 AI 控制台查看调用记录和额度消耗。
+7. 回到彼源 AI 控制台，打开「使用日志」，能看到刚才这条请求（模型、时间、消耗），说明接入成功。
 
 ## 注意事项
 
@@ -188,7 +188,7 @@ https://api.biyuan.ai/v1
 
 可以点击 `管理` 或 `Manage` 尝试拉取模型列表。如果没有自动出现，请手动添加模型名称。模型名称必须与彼源 AI 控制台显示一致。
 
-### 聊天可以打开，但没有调用记录
+### 聊天可以打开，但「使用日志」里没有这条请求
 
 通常说明当前会话没有使用彼源 AI 服务商。请确认聊天界面中选择的是 `Biyuan` 服务商下的模型，而不是 Cherry Studio 默认服务商或其他已配置服务商。
 
@@ -205,7 +205,7 @@ https://api.biyuan.ai/v1
 
 ### 可以在一个服务商里放多个 API Key 吗
 
-Cherry Studio 支持在部分服务商配置中填写多个 Key 并轮询使用。但首次接入彼源 AI 时，建议只使用一个 Cherry Studio 专用令牌。这样调用记录、额度消耗和问题排查会更清晰。
+Cherry Studio 支持在部分服务商配置中填写多个 Key 并轮询使用。但首次接入彼源 AI 时，建议只使用一个 Cherry Studio 专用令牌。这样使用日志、额度消耗和问题排查会更清晰。
 
 ## 官方参考
 
