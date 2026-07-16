@@ -10,7 +10,7 @@ sidebar_position: 6
 
 ## 基础地址
 
-除特别标注的接口（如 Kling 原生接口）外，接口都以这个服务地址（Base URL）为前缀：
+接口都以这个服务地址（Base URL）为前缀：
 
 ```txt
 https://api.biyuan.ai/v1
@@ -41,6 +41,9 @@ https://api.biyuan.ai/v1
 | --- | --- | --- |
 | 文生图 | `POST /images/generations` | 按提示词生成图片 |
 | 图片编辑 | `POST /images/edits` | 基于已有图片修改 |
+| 异步文生图 | `POST /images/generations/async` | JSON 请求，提交成功返回 `202` |
+| 异步图片编辑 | `POST /images/edits/async` | 必须用 `multipart/form-data`，提交成功返回 `202` |
+| 查询图片任务 | `GET /images/tasks/{task_id}` | 统一轮询异步生成和编辑任务，只能查询自己的任务 |
 
 ## 音频与实时
 
@@ -59,10 +62,8 @@ https://api.biyuan.ai/v1
 | 查询视频任务 | `GET /video/generations/{task_id}` | 轮询任务状态 |
 | OpenAI 兼容视频 | `POST /videos`、`GET /videos/{task_id}` | OpenAI 风格的提交与查询 |
 | OpenAI 兼容取结果 | `GET /videos/{task_id}/content` | 任务完成后下载视频文件 |
-| Kling 文生视频 | `POST /kling/v1/videos/text2video`、`GET /kling/v1/videos/text2video/{task_id}` | Kling 原生文生视频：提交与状态查询 |
-| Kling 图生视频 | `POST /kling/v1/videos/image2video`、`GET /kling/v1/videos/image2video/{task_id}` | Kling 原生图生视频：提交与状态查询 |
 
-视频接口都是异步的：先提交任务拿到 `task_id`，再轮询查询结果。Kling 原生接口以 `https://api.biyuan.ai/kling/v1` 为前缀，其余接口都在 `/v1` 下。完整流程见[视频生成](/docs/models/video-generation)。
+视频接口都是异步的：先提交任务拿到 `task_id`，再轮询查询结果。完整流程见[视频生成](/docs/models/video-generation)。
 
 ## 审核
 
@@ -76,8 +77,9 @@ https://api.biyuan.ai/v1
 | --- | --- | --- |
 | 模型列表 | `GET /models` | 查看当前令牌可见的模型 |
 | 模型详情 | `GET /models/{model}` | 查询单个模型信息 |
+| 账户余额 | `GET /balance` | 查询令牌额度、钱包余额及订阅快照 |
 
-余额请到控制台「钱包管理」查看，每条请求的消耗在「使用日志」查看。
+余额也可以到控制台「钱包管理」查看，每条请求的消耗在「使用日志」查看。
 
 首次接入或排查「模型不可用」时，先调 `GET /models`——它能一步验证 Base URL、令牌和可见模型。
 

@@ -93,7 +93,7 @@ curl https://api.biyuan.ai/v1/chat/completions \
 
 - `401` / `无效的令牌`：检查 `Authorization: Bearer sk-...`，重新复制完整令牌。
 - `404` / `Invalid URL`：SDK 和标准 OpenAI 客户端的 Base URL 要带 `/v1`，即 `https://api.biyuan.ai/v1`；会自行拼接 /v1 的客户端（如 Cherry Studio、NextChat、Claude Code）按各自接入页填不带 `/v1` 的地址。
-- `该令牌无权访问模型`：换一个模型 ID，或新建一个不限模型的令牌（添加令牌时「模型限制」留空）。
+- `该令牌无权访问模型`：换一个模型 ID，或到「令牌管理」编辑该令牌放开模型（需开启高级模式）。
 
 完整错误对照见[错误与状态码](/docs/platform/errors-and-retries)。
 

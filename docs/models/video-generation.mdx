@@ -79,39 +79,10 @@ curl -L https://api.biyuan.ai/v1/videos/<TASK_ID>/content \
 
 任务没到 `completed` 就请求内容，通常会返回 404 或「文件不存在」，等状态到了再取。
 
-## Kling（可灵）原生接口
-
-想直接用可灵风格接口，彼源 AI 也提供原生路径。文生视频和图生视频分开提交，各有对应的状态查询：
-
-| 能力 | 提交任务 | 查询状态 |
-| --- | --- | --- |
-| 文生视频 | `POST /kling/v1/videos/text2video` | `GET /kling/v1/videos/text2video/{task_id}` |
-| 图生视频 | `POST /kling/v1/videos/image2video` | `GET /kling/v1/videos/image2video/{task_id}` |
-
-在[模型广场](https://biyuan.ai/models)复制可灵的模型名称（Model ID）填进 `model`。文生视频示例：
-
-```bash
-curl https://api.biyuan.ai/kling/v1/videos/text2video \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer <YOUR_TOKEN>" \
-  -d '{
-    "model": "kling-v1",
-    "prompt": "宇航员站起身向前走，尘土轻轻扬起，镜头缓慢推进",
-    "duration": 5,
-    "width": 1280,
-    "height": 720,
-    "fps": 30
-  }'
-```
-
-图生视频改用 `image2video` 路径，并加一个 `image` 字段，值可以是图片 URL 或 base64 编码图片，首次建议用稳定的公网图片地址。
-
-提交返回 `task_id` 和 `status`；用上表的状态路径查询，完成后从返回里的 `url` 取视频。提交和查询要用同一条路径（`text2video` 或 `image2video`），别混用。
-
 ## 排错
 
 - 聊天能用、视频不能用：多半是当前分组或令牌没开放视频模型，先在[模型广场](https://biyuan.ai/models)确认模型。
-- 混淆任务 ID：`/v1/videos` 返回 `id`，Kling 返回 `task_id`，查询时用本次提交返回的那个。
+- 混淆任务 ID：查询时用本次提交返回的那个 ID，别拿别的任务的 ID 来查。
 - 失败后别原样重提：如果是参数或权限问题，原样重提还是会失败。
 
 ## 继续阅读
